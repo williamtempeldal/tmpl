@@ -383,6 +383,147 @@
       white-space: nowrap;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    /* ---------- Sektionsskift: Træning / Mad ---------- */
+    .section-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 8px; }
+    .sec-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 14px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .sec-btn.active.train { background: linear-gradient(135deg, #2dd4bf, var(--upper) 45%, var(--sun-3)); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28); }
+    .sec-btn.active.food { background: linear-gradient(135deg, #fde047, var(--food-3) 50%, var(--food-4)); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32); }
+
+    /* Mad-tilstand: varm orange solnedgang i stedet for mint/pink */
+    :root { --food-1: #fde047; --food-2: #fdba74; --food-3: #fb923c; --food-4: #f97316; --food-ink: #7c2d12; --food-soft: #ffedd5; }
+    body.food-mode { background: radial-gradient(circle at 50% -10%, #fde68a 0, rgba(253, 230, 138, 0) 45%), #fff1e6; background-attachment: fixed; }
+    body.food-mode .topbar::after { background: linear-gradient(90deg, var(--food-1) 0 25%, var(--food-2) 25% 50%, var(--food-3) 50% 75%, var(--food-4) 75% 100%); }
+    body.food-mode .week-pill { background: linear-gradient(135deg, var(--food-3), var(--food-4)); box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+    body.food-mode .week-pill .muted { color: #ffedd5; }
+    body.food-mode .tab-btn { border-color: #fed7aa; }
+    .tab-btn.active.food { background: linear-gradient(135deg, var(--food-3), var(--food-4)); border-color: var(--food-4); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+    body.food-mode .stat-card, body.food-mode .slot-card { border-color: #fed7aa; box-shadow: 0 6px 18px rgba(249, 115, 22, 0.10), 0 1px 2px rgba(124, 45, 18, 0.06); }
+    body.food-mode .field { border-color: #fed7aa; background: #fffaf5; }
+    body.food-mode .field:focus { border-color: var(--food-4); }
+    body.food-mode .ghost-btn { border-color: #fed7aa; background: #fffaf5; }
+    body.food-mode .row { border-bottom-color: #ffedd5; }
+
+    .food-hero {
+      position: relative; overflow: hidden; color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 12px;
+      background: linear-gradient(180deg, var(--food-1) 0 30%, var(--food-3) 30% 56%, var(--food-4) 56% 100%);
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
+    }
+    .food-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none;
+      background: repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 10px, rgba(255,255,255,0.22) 10px 12px); }
+    .food-hero > * { position: relative; z-index: 1; }
+    .food-hero .label { color: var(--food-ink); }
+    .food-hero .hint { color: rgba(255, 255, 255, 0.95); font-weight: 700; }
+    .food-hero .kpi .big small { color: rgba(255, 255, 255, 0.8); }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+    .kpi.right { text-align: right; }
+
+    .macro { margin: 4px 0 12px; }
+    .macro:last-child { margin-bottom: 2px; }
+    .macro-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+    .macro-top small { color: var(--muted); font-weight: 700; }
+    .macro-bar { height: 10px; background: #fff1e6; border-radius: 999px; overflow: hidden; }
+    .macro-bar > div { height: 100%; border-radius: 999px; transition: width 0.3s; }
+    .m-p { background: linear-gradient(90deg, var(--sun-2), var(--sun-3)); }
+    .m-c { background: linear-gradient(90deg, #5eead4, #0d9488); }
+    .m-f { background: linear-gradient(90deg, var(--food-1), var(--food-4)); }
+
+    .date-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+    .date-nav span { font-weight: 900; font-style: italic; font-size: 16px; }
+    .date-nav button { width: 40px; height: 36px; border-radius: 12px; border: 1.5px solid #fed7aa; background: #fff; font-size: 20px; font-weight: 900; color: var(--food-4); cursor: pointer; }
+    .date-nav button:disabled { opacity: 0.35; }
+
+    .slot-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+    .slot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .slot-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+    .slot-head span { font-size: 13px; color: var(--muted); font-weight: 800; }
+    .entry { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #fff1e6; }
+    .e-name { font-weight: 800; font-size: 14px; }
+    .e-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .e-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .add-link { background: none; border: none; color: var(--food-4); font-weight: 900; font-size: 13px; padding: 8px 0 0; cursor: pointer; }
+    .x { border: none; background: #fff1e6; color: #c2410c; width: 26px; height: 26px; border-radius: 999px; font-size: 16px; font-weight: 900; cursor: pointer; line-height: 1; }
+
+    .glasses { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+    .glass { width: 18px; height: 24px; border-radius: 3px 3px 6px 6px; border: 2px solid #99f6e4; background: #fff; }
+    .glass.full { background: linear-gradient(180deg, #5eead4, #0d9488); border-color: #0d9488; }
+    .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .add-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .scan-btn { border: none; border-radius: 18px; padding: 16px 8px; font-size: 14px; font-weight: 900; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, var(--food-3), var(--food-4)); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.32); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .scan-btn.alt { background: linear-gradient(135deg, var(--sun-2), var(--sun-3)); box-shadow: 0 6px 16px rgba(219, 39, 119, 0.3); }
+    .big-ico { font-size: 24px; line-height: 1; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+    .chip { border: 1.5px solid #fed7aa; background: #fff; color: var(--text); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .chip.on { background: var(--food-4); border-color: var(--food-4); color: #fff; }
+    body:not(.food-mode) .chip { border-color: var(--border); }
+    body:not(.food-mode) .chip.on { background: var(--sun-3); border-color: var(--sun-3); }
+
+    .field {
+      width: 100%; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text);
+      padding: 10px 12px; font-size: 16px; font-weight: 700; outline: none; -webkit-appearance: none; appearance: none;
+    }
+    .field.search { margin-bottom: 8px; }
+    .field.small { width: 80px; padding: 7px 8px; text-align: center; }
+    select.field { background-image: none; }
+    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
+    label .field { margin-top: 4px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; align-items: end; }
+
+    .list-title { font-size: 12px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 14px 2px 6px; }
+    .result {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+      background: #fff; border: 1px solid #fed7aa; border-radius: 14px; padding: 11px 12px; margin-bottom: 6px; cursor: pointer; color: var(--text);
+    }
+    body:not(.food-mode) .result { border-color: var(--border); }
+    .r-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .r-name { font-weight: 800; font-size: 14px; }
+    .r-sub { font-size: 12px; color: var(--muted); }
+    .r-star { color: var(--food-4); font-size: 16px; }
+
+    .food-btn { width: 100%; border: none; border-radius: 16px; padding: 15px; font-size: 15px; font-weight: 900; font-style: italic; color: #fff; cursor: pointer; margin-top: 8px;
+      background: linear-gradient(135deg, var(--food-3), var(--food-4)); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.32); }
+    .food-btn.slim { margin-top: 0; padding: 11px; font-size: 14px; }
+    .ghost-btn.danger { color: #be123c; }
+
+    /* Bundark */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(15, 59, 55, 0.38); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { background: #fff; width: 100%; max-width: 640px; border-radius: 24px 24px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; animation: up 0.22s ease; }
+    @keyframes up { from { transform: translateY(40px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+    .sheet-grip { width: 44px; height: 5px; border-radius: 999px; background: #fed7aa; margin: 0 auto 12px; }
+    .sheet h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; }
+    .sheet-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+    .star { border: 1.5px solid #fed7aa; background: #fff; color: #fdba74; width: 40px; height: 40px; border-radius: 999px; font-size: 20px; cursor: pointer; flex: none; }
+    .star.on { background: var(--food-4); border-color: var(--food-4); color: #fff; }
+    .calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 4px; }
+    .calc > div { background: var(--food-soft); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .calc strong { display: block; font-size: 18px; font-weight: 900; color: var(--food-ink); }
+    .calc span { font-size: 10px; font-weight: 800; color: #9a3412; }
+    .ing-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid #fff1e6; font-weight: 700; font-size: 14px; }
+    .ing-row > span:first-child { flex: 1; min-width: 0; }
+    .unit { color: var(--muted); font-size: 12px; }
+
+    .scan-box { position: relative; border-radius: 18px; overflow: hidden; background: #0f172a; aspect-ratio: 4 / 3; margin: 8px 0; }
+    .scan-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scan-line { position: absolute; left: 12%; right: 12%; top: 50%; height: 3px; background: var(--food-4); box-shadow: 0 0 12px var(--food-4); border-radius: 3px; animation: scan 1.6s ease-in-out infinite; }
+    @keyframes scan { 0%, 100% { transform: translateY(-40px); } 50% { transform: translateY(40px); } }
+
+    .chart { width: 100%; height: auto; display: block; margin: 6px 0 4px; }
+    .chart-empty { background: var(--surface-2); border: 1.5px dashed var(--border); border-radius: 14px; padding: 22px 14px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin: 8px 0; }
+    body.food-mode .chart-empty { background: #fffaf5; border-color: #fed7aa; }
   </style>
 </head>
 <body>
@@ -392,7 +533,7 @@
         <img src="icon-192.png" alt="" />
         <div>
           <h1>TMPL</h1>
-          <span>Upper/Lower træningslog</span>
+          <span>Træning &amp; mad</span>
         </div>
       </div>
       <span class="saved" id="saved">Gemt ✓</span>
@@ -401,6 +542,7 @@
         <span class="muted" id="pill-sets">0%</span>
       </div>
     </header>
+    <nav class="section-switch" id="section-nav"></nav>
     <nav class="tabs" id="tabs-nav"></nav>
   </div>
 
@@ -408,9 +550,922 @@
 
   <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
   <div class="toast" id="toast"></div>
+  <div class="sheet-backdrop" id="sheet-backdrop" onclick="backdropClick(event)"><div class="sheet" id="sheet"></div></div>
 
   <script>
-    const APP_VERSION = '1.1';
+    // ==================================================================
+    // MAD-SEKTIONEN + GRAFER
+    // ==================================================================
+    const FOOD_KEY = 'tmpl_food_v1';
+
+    const SLOTS = [
+      { id: 'breakfast', name: 'Morgenmad' },
+      { id: 'lunch', name: 'Frokost' },
+      { id: 'dinner', name: 'Aftensmad' },
+      { id: 'snack', name: 'Snacks' }
+    ];
+
+    // Indbyggede standardfødevarer – værdier pr. 100 g (ca.). s = typisk portion i gram.
+    const BASE_FOODS = [
+      ['Havregryn', 372, 13.5, 58.7, 7, 60], ['Letmælk 1,5%', 46, 3.5, 4.8, 1.5, 250], ['Skummetmælk', 35, 3.5, 4.9, 0.1, 250],
+      ['Sødmælk', 64, 3.4, 4.7, 3.5, 250], ['Skyr naturel', 63, 11, 4, 0.2, 170], ['Græsk yoghurt 2%', 73, 9, 4, 2, 170],
+      ['Græsk yoghurt 10%', 121, 4, 4, 10, 170], ['Kvark 0,3%', 66, 12, 4, 0.3, 250], ['Hytteost 4,5%', 98, 12.5, 3, 4.5, 200],
+      ['Æg', 143, 12.6, 0.7, 9.5, 60], ['Æggehvide', 52, 10.9, 0.7, 0.2, 100], ['Kyllingebryst (rå)', 106, 23, 0, 1.5, 150],
+      ['Kyllingebryst (stegt)', 165, 31, 0, 3.6, 150], ['Hakket oksekød 8-12%', 175, 20, 0, 10.5, 125], ['Hakket oksekød 3-7%', 130, 21, 0, 5, 125],
+      ['Hakket svinekød 8-12%', 180, 19, 0, 11.5, 125], ['Oksesteak', 160, 25, 0, 6.5, 200], ['Svinemørbrad', 120, 22, 0, 3.5, 150],
+      ['Laks', 208, 20, 0, 13.5, 125], ['Torsk', 82, 18, 0, 0.7, 150], ['Tun i vand (afdryppet)', 110, 25, 0, 1, 120],
+      ['Rejer (kogte)', 80, 18, 0, 0.8, 100], ['Bacon (stegt)', 541, 37, 1.4, 42, 20], ['Skinke (pålæg)', 110, 19, 1, 3.5, 20],
+      ['Kalkunbryst (pålæg)', 104, 21, 1.5, 1.5, 20], ['Leverpostej', 280, 11, 6, 23, 25], ['Ost 45+', 340, 26, 0, 26, 20],
+      ['Ost 30+', 270, 30, 0, 16, 20], ['Mozzarella', 250, 18, 1, 19, 60], ['Feta', 264, 14, 4, 21, 50],
+      ['Ris (kogt)', 130, 2.7, 28, 0.3, 200], ['Ris (rå)', 355, 7.5, 78, 0.9, 75], ['Pasta (kogt)', 158, 5.8, 31, 0.9, 200],
+      ['Pasta (tør)', 360, 12.5, 72, 1.5, 90], ['Nudler (kogte)', 138, 4.5, 25, 2, 200], ['Couscous (kogt)', 112, 3.8, 23, 0.2, 200],
+      ['Quinoa (kogt)', 120, 4.4, 21, 1.9, 185], ['Kartofler (kogte)', 77, 2, 17, 0.1, 200], ['Søde kartofler', 86, 1.6, 20, 0.1, 200],
+      ['Pommes frites', 312, 3.4, 41, 15, 150], ['Rugbrød', 210, 6.5, 38, 2.5, 50], ['Franskbrød/toast', 265, 9, 49, 3.2, 25],
+      ['Fuldkornsbrød', 247, 13, 41, 3.4, 40], ['Pitabrød', 275, 9, 55, 1.2, 60], ['Tortilla (hvede)', 310, 8, 52, 7.5, 60],
+      ['Knækbrød', 360, 10, 66, 2, 12], ['Riskiks', 387, 8, 81, 2.8, 8], ['Müsli', 370, 9, 64, 7, 60], ['Cornflakes', 378, 7, 84, 0.9, 40],
+      ['Banan', 89, 1.1, 22.8, 0.3, 120], ['Æble', 52, 0.3, 13.8, 0.2, 150], ['Appelsin', 47, 0.9, 11.8, 0.1, 150],
+      ['Blåbær', 57, 0.7, 14.5, 0.3, 100], ['Jordbær', 32, 0.7, 7.7, 0.3, 100], ['Frosne bær', 45, 0.8, 9, 0.3, 100],
+      ['Avocado', 160, 2, 8.5, 14.7, 70], ['Broccoli', 34, 2.8, 6.6, 0.4, 100], ['Gulerod', 41, 0.9, 9.6, 0.2, 80],
+      ['Agurk', 15, 0.7, 3.6, 0.1, 100], ['Tomat', 18, 0.9, 3.9, 0.2, 100], ['Spinat', 23, 2.9, 3.6, 0.4, 50],
+      ['Salat', 14, 0.9, 3, 0.1, 50], ['Peberfrugt', 31, 1, 6, 0.3, 100], ['Løg', 40, 1.1, 9.3, 0.1, 50],
+      ['Majs (dåse)', 80, 2.9, 15, 1.2, 80], ['Kikærter (dåse)', 139, 7, 22, 2.6, 100], ['Kidneybønner (dåse)', 105, 7, 16, 0.5, 100],
+      ['Hummus', 166, 7.9, 14, 9.6, 50], ['Peanutbutter', 588, 25, 20, 50, 15], ['Mandler', 579, 21, 22, 50, 25],
+      ['Valnødder', 654, 15, 14, 65, 25], ['Olivenolie', 884, 0, 0, 100, 10], ['Smør', 717, 0.9, 0.1, 81, 10],
+      ['Mayonnaise', 680, 1, 1, 75, 15], ['Ketchup', 112, 1.2, 26, 0.1, 15], ['Honning', 304, 0.3, 82, 0, 15],
+      ['Syltetøj', 150, 0.4, 37, 0, 15], ['Proteinpulver (whey)', 380, 78, 7, 5, 30], ['Proteinbar', 360, 33, 35, 10, 55],
+      ['Mørk chokolade 70%', 600, 7.8, 46, 43, 20], ['Mælkechokolade', 535, 7.7, 59, 30, 20], ['Chips', 536, 7, 53, 34, 50],
+      ['Pizza (margherita)', 250, 11, 31, 9, 300], ['Burger (fastfood)', 255, 13, 28, 10, 220], ['Cola', 42, 0, 10.6, 0, 330],
+      ['Cola zero', 0.3, 0, 0, 0, 330], ['Appelsinjuice', 45, 0.7, 10.4, 0.2, 250], ['Øl (pilsner)', 42, 0.4, 3.2, 0, 330],
+      ['Kaffe (sort)', 2, 0.1, 0, 0, 250]
+    ];
+    const BASE = {};
+    BASE_FOODS.forEach(([name, kcal, p, c, f, s], i) => {
+      const id = 'b_' + i;
+      BASE[id] = { id, name, brand: '', per100: { kcal, p, c, f }, servingG: s, source: 'base' };
+    });
+
+    // ---------- Lagring ----------
+    function freshFood() {
+      return {
+        version: 1,
+        goals: { kcal: 2700, protein: 180, carbs: 290, fat: 85, water: 3000 },
+        foods: {},      // egne + scannede madvarer
+        favorites: [],  // food-id'er og 'meal:<id>'
+        meals: {},      // egne måltider / meal prep
+        log: {},        // log['2026-12-03'] = { entries: [...], water: ml }
+        weights: [],    // [{ date, kg }]
+        recent: []
+      };
+    }
+
+    function normalizeFood(saved) {
+      const base = freshFood();
+      if (!saved || typeof saved !== 'object') return base;
+      return {
+        ...base,
+        ...saved,
+        goals: { ...base.goals, ...(saved.goals || {}) },
+        foods: saved.foods || {},
+        favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
+        meals: saved.meals || {},
+        log: saved.log || {},
+        weights: Array.isArray(saved.weights) ? saved.weights : [],
+        recent: Array.isArray(saved.recent) ? saved.recent : []
+      };
+    }
+
+    function loadFood() {
+      try { return normalizeFood(JSON.parse(localStorage.getItem(FOOD_KEY))); }
+      catch (e) { return freshFood(); }
+    }
+
+    let food = loadFood();
+
+    function saveFood() {
+      try {
+        localStorage.setItem(FOOD_KEY, JSON.stringify(food));
+        flashSaved();
+      } catch (e) {
+        showToast('Kunne ikke gemme! Tag en backup');
+      }
+      updateHeader();
+    }
+
+    // ---------- Hjælpere ----------
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const r0 = (n) => Math.round(n);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function dayKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function shiftDay(key, n) {
+      const [y, m, d] = key.split('-').map(Number);
+      return dayKey(new Date(y, m - 1, d + n));
+    }
+    function dayLabel(key) {
+      const today = dayKey();
+      if (key === today) return 'I dag';
+      if (key === shiftDay(today, -1)) return 'I går';
+      const [y, m, d] = key.split('-').map(Number);
+      const t = new Date(y, m - 1, d).toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'short' });
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function defaultSlot() {
+      const h = new Date().getHours();
+      return h < 10 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack';
+    }
+    const slotName = (id) => (SLOTS.find((s) => s.id === id) || SLOTS[3]).name;
+
+    const getFood = (id) => BASE[id] || food.foods[id];
+
+    function macrosFor(fd, grams) {
+      const k = grams / 100;
+      return { kcal: fd.per100.kcal * k, p: fd.per100.p * k, c: fd.per100.c * k, f: fd.per100.f * k };
+    }
+
+    function mealTotals(meal) {
+      const t = { kcal: 0, p: 0, c: 0, f: 0, grams: 0 };
+      meal.items.forEach((it) => {
+        const fd = getFood(it.foodId);
+        if (!fd) return;
+        const m = macrosFor(fd, it.grams);
+        t.kcal += m.kcal; t.p += m.p; t.c += m.c; t.f += m.f; t.grams += it.grams;
+      });
+      return t;
+    }
+
+    function dayLog(key, create = false) {
+      if (!food.log[key] && create) food.log[key] = { entries: [], water: 0 };
+      return food.log[key] || { entries: [], water: 0 };
+    }
+
+    function dayTotals(key) {
+      const t = { kcal: 0, p: 0, c: 0, f: 0 };
+      dayLog(key).entries.forEach((e) => { t.kcal += e.kcal; t.p += e.p; t.c += e.c; t.f += e.f; });
+      return t;
+    }
+
+    function pushRecent(ref) {
+      food.recent = [ref, ...food.recent.filter((r) => r !== ref)].slice(0, 15);
+    }
+
+    const isFav = (ref) => food.favorites.includes(ref);
+    function toggleFav(ref) {
+      food.favorites = isFav(ref) ? food.favorites.filter((r) => r !== ref) : [ref, ...food.favorites];
+      saveFood();
+    }
+
+    // ---------- UI-tilstand ----------
+    let foodDate = dayKey();
+    let addSlot = defaultSlot();
+    let foodQuery = '';
+    let onlineResults = [];
+    let draftMeal = null;
+    let chartEx = 'bench';
+    let chartMode = 'e1rm';
+
+    // ---------- Bundark (sheet) ----------
+    function openSheet(html) {
+      document.getElementById('sheet').innerHTML = `<div class="sheet-grip"></div>${html}`;
+      document.getElementById('sheet-backdrop').classList.add('open');
+    }
+    function closeSheet() {
+      stopScanner();
+      draftMeal = null;
+      document.getElementById('sheet-backdrop').classList.remove('open');
+    }
+    function backdropClick(ev) {
+      if (ev.target.id === 'sheet-backdrop') closeSheet();
+    }
+
+    const slotSelect = (id, current) => `
+      <select class="field" id="${id}">
+        ${SLOTS.map((s) => `<option value="${s.id}" ${s.id === current ? 'selected' : ''}>${s.name}</option>`).join('')}
+      </select>`;
+
+    // ---------- Tilføj madvare ----------
+    function openFoodSheet(id) {
+      const fd = getFood(id);
+      if (!fd) return;
+      const grams = fd.servingG || 100;
+      const editable = fd.source !== 'base';
+      openSheet(`
+        <div class="sheet-head">
+          <div>
+            <h3>${esc(fd.name)}</h3>
+            <p class="hint">${fd.brand ? esc(fd.brand) + ' · ' : ''}pr. 100 g: ${r0(fd.per100.kcal)} kcal · P ${r1(fd.per100.p)} · K ${r1(fd.per100.c)} · F ${r1(fd.per100.f)}</p>
+          </div>
+          <button class="star ${isFav(id) ? 'on' : ''}" onclick="toggleFav('${id}'); this.classList.toggle('on')" aria-label="Favorit">★</button>
+        </div>
+        <div class="form-grid">
+          <label>Mængde (g)<input class="field" id="sh-grams" type="number" inputmode="decimal" value="${grams}" oninput="updateFoodCalc('${id}')" /></label>
+          <label>Måltid${slotSelect('sh-slot', addSlot)}</label>
+        </div>
+        ${fd.servingG ? `<div class="chips">${[0.5, 1, 2].map((m) => `<button class="chip" onclick="document.getElementById('sh-grams').value=${r1(fd.servingG * m)}; updateFoodCalc('${id}')">${m === 1 ? '1 portion' : m + ' x'} (${r1(fd.servingG * m)} g)</button>`).join('')}</div>` : ''}
+        <div class="calc" id="sh-calc"></div>
+        <button class="food-btn" onclick="addFoodEntry('${id}')">Tilføj til ${foodDate === dayKey() ? 'i dag' : dayLabel(foodDate)}</button>
+        ${editable ? `<button class="ghost-btn" onclick="openFoodForm('${id}')">Rediger madvare</button>` : ''}
+      `);
+      updateFoodCalc(id);
+    }
+
+    function updateFoodCalc(id) {
+      const fd = getFood(id);
+      const g = parseFloat(String(document.getElementById('sh-grams').value).replace(',', '.')) || 0;
+      const m = macrosFor(fd, g);
+      document.getElementById('sh-calc').innerHTML = calcHtml(m);
+    }
+
+    const calcHtml = (m) => `
+      <div><strong>${r0(m.kcal)}</strong><span>kcal</span></div>
+      <div><strong>${r1(m.p)}</strong><span>protein</span></div>
+      <div><strong>${r1(m.c)}</strong><span>kulhydr.</span></div>
+      <div><strong>${r1(m.f)}</strong><span>fedt</span></div>`;
+
+    function addFoodEntry(id) {
+      const fd = getFood(id);
+      const g = parseFloat(String(document.getElementById('sh-grams').value).replace(',', '.')) || 0;
+      if (g <= 0) { showToast('Skriv en mængde'); return; }
+      const slot = document.getElementById('sh-slot').value;
+      const m = macrosFor(fd, g);
+      dayLog(foodDate, true).entries.push({
+        id: uid(), slot, type: 'food', ref: id, name: fd.name, amount: `${r1(g)} g`,
+        kcal: r1(m.kcal), p: r1(m.p), c: r1(m.c), f: r1(m.f), at: new Date().toISOString()
+      });
+      pushRecent(id);
+      addSlot = slot;
+      saveFood();
+      closeSheet();
+      state.foodTab = 'today';
+      saveState(false);
+      render();
+      showToast(`${fd.name} tilføjet – ${r0(m.kcal)} kcal`);
+    }
+
+    function deleteEntry(key, entryId) {
+      const log = dayLog(key);
+      log.entries = log.entries.filter((e) => e.id !== entryId);
+      saveFood();
+      render();
+    }
+
+    // ---------- Opret / rediger egen madvare ----------
+    function openFoodForm(id, barcode, prefill, note) {
+      const fd = id ? getFood(id) : (prefill || { name: '', brand: '', per100: { kcal: '', p: '', c: '', f: '' }, servingG: '' });
+      openSheet(`
+        <h3>${id ? 'Rediger madvare' : 'Opret madvare'}</h3>
+        ${note ? `<p class="hint" style="margin-bottom:10px">${esc(note)}</p>` : ''}
+        <label>Navn<input class="field" id="ff-name" value="${esc(fd.name)}" placeholder="fx Kyllingepålæg" /></label>
+        <label>Mærke (valgfrit)<input class="field" id="ff-brand" value="${esc(fd.brand || '')}" /></label>
+        <p class="hint" style="margin:10px 0 4px">Næringsindhold pr. 100 g (står på pakken)</p>
+        <div class="form-grid">
+          <label>Kalorier (kcal)<input class="field" id="ff-kcal" type="number" inputmode="decimal" value="${fd.per100.kcal}" /></label>
+          <label>Protein (g)<input class="field" id="ff-p" type="number" inputmode="decimal" value="${fd.per100.p}" /></label>
+          <label>Kulhydrat (g)<input class="field" id="ff-c" type="number" inputmode="decimal" value="${fd.per100.c}" /></label>
+          <label>Fedt (g)<input class="field" id="ff-f" type="number" inputmode="decimal" value="${fd.per100.f}" /></label>
+          <label>Portion (g, valgfrit)<input class="field" id="ff-serv" type="number" inputmode="decimal" value="${fd.servingG || ''}" /></label>
+          <label>Stregkode<input class="field" id="ff-bar" inputmode="numeric" value="${esc(barcode || fd.barcode || '')}" /></label>
+        </div>
+        <button class="food-btn" onclick="saveFoodForm('${id || ''}')">Gem madvare</button>
+        ${id && food.foods[id] ? `<button class="ghost-btn danger" onclick="deleteFood('${id}')">Slet madvare</button>` : ''}
+      `);
+    }
+
+    function numVal(elId) {
+      return parseFloat(String(document.getElementById(elId).value).replace(',', '.')) || 0;
+    }
+
+    function saveFoodForm(id) {
+      const name = document.getElementById('ff-name').value.trim();
+      if (!name) { showToast('Giv madvaren et navn'); return; }
+      const newId = id || 'c_' + uid();
+      const barcode = document.getElementById('ff-bar').value.trim();
+      food.foods[newId] = {
+        id: newId, name, brand: document.getElementById('ff-brand').value.trim(),
+        per100: { kcal: numVal('ff-kcal'), p: numVal('ff-p'), c: numVal('ff-c'), f: numVal('ff-f') },
+        servingG: numVal('ff-serv') || null, barcode: barcode || null,
+        source: (food.foods[id] && food.foods[id].source) || 'custom'
+      };
+      saveFood();
+      if (draftMeal) { addDraftItem(newId); return; }
+      openFoodSheet(newId);
+    }
+
+    function deleteFood(id) {
+      delete food.foods[id];
+      food.favorites = food.favorites.filter((r) => r !== id);
+      food.recent = food.recent.filter((r) => r !== id);
+      saveFood();
+      closeSheet();
+      render();
+    }
+
+    // ---------- Søgning ----------
+    const norm = (s) => String(s || '').toLowerCase();
+
+    function searchLocal(q, includeMeals = true) {
+      const words = norm(q).split(/\s+/).filter(Boolean);
+      const match = (text) => words.every((w) => norm(text).includes(w));
+      const out = [];
+      if (includeMeals) Object.values(food.meals).forEach((m) => { if (match(m.name)) out.push({ ref: 'meal:' + m.id, meal: m }); });
+      Object.values(food.foods).forEach((f) => { if (match(f.name + ' ' + (f.brand || ''))) out.push({ ref: f.id, fd: f }); });
+      Object.values(BASE).forEach((f) => { if (match(f.name)) out.push({ ref: f.id, fd: f }); });
+      out.sort((a, b) => (isFav(b.ref) ? 1 : 0) - (isFav(a.ref) ? 1 : 0));
+      return out.slice(0, 40);
+    }
+
+    function resultRow(item, action) {
+      if (item.meal) {
+        const t = mealTotals(item.meal);
+        const per = item.meal.portions || 1;
+        return `<button class="result" onclick="${action === 'pick' ? '' : `openMealLogSheet('${item.meal.id}')`}">
+          <span class="r-main"><span class="r-name">🍱 ${esc(item.meal.name)}</span>
+          <span class="r-sub">Eget måltid · ${r0(t.kcal / per)} kcal · P ${r0(t.p / per)} pr. portion</span></span>
+          ${isFav(item.ref) ? '<span class="r-star">★</span>' : ''}</button>`;
+      }
+      const f = item.fd;
+      const click = action === 'pick' ? `addDraftItem('${f.id}')` : `openFoodSheet('${f.id}')`;
+      return `<button class="result" onclick="${click}">
+        <span class="r-main"><span class="r-name">${esc(f.name)}</span>
+        <span class="r-sub">${f.brand ? esc(f.brand) + ' · ' : ''}${r0(f.per100.kcal)} kcal · P ${r1(f.per100.p)} pr. 100 g${f.source === 'base' ? ' · ca.' : ''}</span></span>
+        ${isFav(f.id) ? '<span class="r-star">★</span>' : ''}</button>`;
+    }
+
+    function renderSearchResults(q) {
+      if (!q.trim()) {
+        const favs = food.favorites.map((ref) => ref.startsWith('meal:') ? (food.meals[ref.slice(5)] && { ref, meal: food.meals[ref.slice(5)] }) : (getFood(ref) && { ref, fd: getFood(ref) })).filter(Boolean);
+        const recent = food.recent.filter((r) => !isFav(r)).map((ref) => ref.startsWith('meal:') ? (food.meals[ref.slice(5)] && { ref, meal: food.meals[ref.slice(5)] }) : (getFood(ref) && { ref, fd: getFood(ref) })).filter(Boolean);
+        let html = '';
+        if (favs.length) html += `<div class="list-title">★ Favoritter</div>${favs.map((i) => resultRow(i)).join('')}`;
+        if (recent.length) html += `<div class="list-title">Seneste</div>${recent.map((i) => resultRow(i)).join('')}`;
+        if (!html) html = `<p class="hint" style="padding:10px 2px">Søg efter fx "havregryn", "kylling" eller "skyr" – eller scan en stregkode.</p>`;
+        return html;
+      }
+      const res = searchLocal(q);
+      return (res.length ? res.map((i) => resultRow(i)).join('') : `<p class="hint" style="padding:8px 2px">Intet fundet lokalt.</p>`) +
+        `<button class="ghost-btn" onclick="searchOnline()">🔎 Søg "${esc(q)}" i Open Food Facts</button><div id="online-results"></div>`;
+    }
+
+    function onFoodSearch(v) {
+      foodQuery = v;
+      document.getElementById('food-results').innerHTML = renderSearchResults(v);
+    }
+
+    // ---------- Open Food Facts ----------
+    function parseOff(p, code) {
+      const n = p.nutriments || {};
+      let kcal = n['energy-kcal_100g'];
+      if (kcal == null && n['energy_100g'] != null) kcal = n['energy_100g'] / 4.184;
+      return {
+        name: (p.product_name_da || p.product_name || '').trim(),
+        brand: String(p.brands || '').split(',')[0].trim(),
+        per100: { kcal: r1(+kcal || 0), p: r1(+n.proteins_100g || 0), c: r1(+n.carbohydrates_100g || 0), f: r1(+n.fat_100g || 0) },
+        servingG: parseFloat(p.serving_quantity) || null,
+        barcode: code || p.code || null,
+        complete: kcal != null
+      };
+    }
+
+    function saveOff(parsed) {
+      const id = 'off_' + (parsed.barcode || uid());
+      food.foods[id] = { id, name: parsed.name || 'Ukendt vare', brand: parsed.brand, per100: parsed.per100, servingG: parsed.servingG, barcode: parsed.barcode, source: 'off' };
+      saveFood();
+      return id;
+    }
+
+    async function searchOnline() {
+      const box = document.getElementById('online-results');
+      const q = foodQuery.trim();
+      if (!q || !box) return;
+      box.innerHTML = `<p class="hint" style="padding:8px 2px">Søger…</p>`;
+      try {
+        const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,product_name_da,brands,nutriments,serving_quantity`;
+        const data = await fetch(url).then((r) => r.json());
+        onlineResults = (data.products || []).map((p) => parseOff(p)).filter((p) => p.name && p.complete);
+        box.innerHTML = onlineResults.length
+          ? `<div class="list-title">Open Food Facts</div>` + onlineResults.map((p, i) => `
+              <button class="result" onclick="pickOnline(${i})"><span class="r-main"><span class="r-name">${esc(p.name)}</span>
+              <span class="r-sub">${p.brand ? esc(p.brand) + ' · ' : ''}${r0(p.per100.kcal)} kcal · P ${r1(p.per100.p)} pr. 100 g</span></span></button>`).join('')
+          : `<p class="hint" style="padding:8px 2px">Intet fundet online. Opret den selv med ✏️.</p>`;
+      } catch (e) {
+        box.innerHTML = `<p class="hint" style="padding:8px 2px">Kunne ikke søge online – tjek din internetforbindelse.</p>`;
+      }
+    }
+
+    function pickOnline(i) {
+      const id = saveOff(onlineResults[i]);
+      if (draftMeal) addDraftItem(id); else openFoodSheet(id);
+    }
+
+    async function lookupBarcode(code) {
+      code = String(code).trim();
+      if (!code) return;
+      const known = Object.values(food.foods).find((f) => f.barcode === code);
+      if (known) { openFoodSheet(known.id); return; }
+      openSheet(`<h3>Slår stregkode op…</h3><p class="hint">${esc(code)}</p>`);
+      try {
+        const data = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,product_name_da,brands,nutriments,serving_quantity`).then((r) => r.json());
+        if (data.status === 1 && data.product) {
+          const parsed = parseOff(data.product, code);
+          if (parsed.name && parsed.complete) { openFoodSheet(saveOff(parsed)); return; }
+          openFoodForm(null, code, { ...parsed, per100: parsed.per100 }, 'Varen blev fundet, men mangler næringsindhold. Udfyld det fra pakken.');
+          return;
+        }
+        openFoodForm(null, code, null, 'Varen findes ikke i databasen endnu. Opret den én gang ud fra pakken – så husker appen den.');
+      } catch (e) {
+        openFoodForm(null, code, null, 'Kunne ikke slå varen op (ingen internet?). Du kan oprette den manuelt.');
+      }
+    }
+
+    // ---------- Stregkodescanner ----------
+    let scanStream = null;
+    let scanning = false;
+
+    async function openScanner() {
+      openSheet(`
+        <h3>Scan stregkode</h3>
+        <div class="scan-box"><video id="scan-video" playsinline muted autoplay></video><div class="scan-line"></div></div>
+        <p class="hint" id="scan-msg">Hold stregkoden inden for rammen.</p>
+        <div class="form-grid" style="margin-top:10px">
+          <input class="field" id="scan-manual" inputmode="numeric" placeholder="…eller tast stregkoden" />
+          <button class="food-btn slim" onclick="lookupBarcode(document.getElementById('scan-manual').value)">Slå op</button>
+        </div>`);
+      const msg = (t) => { const el = document.getElementById('scan-msg'); if (el) el.textContent = t; };
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+        msg('Denne browser kan ikke scanne automatisk – tast stregkoden ind herunder.');
+        return;
+      }
+      try {
+        const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('scan-video');
+        if (!video) { stopScanner(); return; }
+        video.srcObject = scanStream;
+        await video.play();
+        scanning = true;
+        const loop = async () => {
+          if (!scanning) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) {
+              const code = codes[0].rawValue;
+              stopScanner();
+              if (navigator.vibrate) navigator.vibrate(60);
+              lookupBarcode(code);
+              return;
+            }
+          } catch (e) {}
+          setTimeout(loop, 200);
+        };
+        loop();
+      } catch (e) {
+        msg('Fik ikke adgang til kameraet. Giv Chrome lov til kameraet – eller tast stregkoden.');
+      }
+    }
+
+    function stopScanner() {
+      scanning = false;
+      if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+    }
+
+    // ---------- Egne måltider / meal prep ----------
+    function openMealLogSheet(id) {
+      const meal = food.meals[id];
+      if (!meal) return;
+      const t = mealTotals(meal);
+      const per = meal.portions || 1;
+      openSheet(`
+        <div class="sheet-head">
+          <div><h3>🍱 ${esc(meal.name)}</h3>
+          <p class="hint">${meal.items.length} ingredienser · ${per} portion${per === 1 ? '' : 'er'} i alt · ${r0(t.kcal / per)} kcal pr. portion</p></div>
+          <button class="star ${isFav('meal:' + id) ? 'on' : ''}" onclick="toggleFav('meal:${id}'); this.classList.toggle('on')" aria-label="Favorit">★</button>
+        </div>
+        <div class="form-grid">
+          <label>Portioner<input class="field" id="ml-por" type="number" inputmode="decimal" value="1" step="0.5" oninput="updateMealCalc('${id}')" /></label>
+          <label>Måltid${slotSelect('ml-slot', addSlot)}</label>
+        </div>
+        <div class="calc" id="ml-calc"></div>
+        <button class="food-btn" onclick="addMealEntry('${id}')">Tilføj</button>
+        <button class="ghost-btn" onclick="openMealBuilder('${id}')">Rediger måltid</button>`);
+      updateMealCalc(id);
+    }
+
+    function mealPortionMacros(id, portions) {
+      const meal = food.meals[id];
+      const t = mealTotals(meal);
+      const k = portions / (meal.portions || 1);
+      return { kcal: t.kcal * k, p: t.p * k, c: t.c * k, f: t.f * k };
+    }
+
+    function updateMealCalc(id) {
+      document.getElementById('ml-calc').innerHTML = calcHtml(mealPortionMacros(id, numVal('ml-por')));
+    }
+
+    function addMealEntry(id) {
+      const por = numVal('ml-por');
+      if (por <= 0) { showToast('Skriv antal portioner'); return; }
+      const m = mealPortionMacros(id, por);
+      const slot = document.getElementById('ml-slot').value;
+      dayLog(foodDate, true).entries.push({
+        id: uid(), slot, type: 'meal', ref: id, name: food.meals[id].name, amount: `${r1(por)} portion${por === 1 ? '' : 'er'}`,
+        kcal: r1(m.kcal), p: r1(m.p), c: r1(m.c), f: r1(m.f), at: new Date().toISOString()
+      });
+      pushRecent('meal:' + id);
+      addSlot = slot;
+      saveFood();
+      closeSheet();
+      state.foodTab = 'today';
+      saveState(false);
+      render();
+      showToast(`${food.meals[id].name} tilføjet – ${r0(m.kcal)} kcal`);
+    }
+
+    function openMealBuilder(id) {
+      draftMeal = id && food.meals[id] ? clone(food.meals[id]) : { id: null, name: '', portions: 4, items: [] };
+      openSheet(`
+        <h3>${draftMeal.id ? 'Rediger måltid' : 'Nyt måltid / meal prep'}</h3>
+        <div class="form-grid">
+          <label>Navn<input class="field" id="mb-name" value="${esc(draftMeal.name)}" placeholder="fx Kylling & ris prep" oninput="draftMeal.name=this.value" /></label>
+          <label>Antal portioner<input class="field" id="mb-por" type="number" inputmode="decimal" value="${draftMeal.portions}" oninput="draftMeal.portions=parseFloat(this.value)||1; renderDraftTotals()" /></label>
+        </div>
+        <div class="list-title">Ingredienser (samlet mængde)</div>
+        <div id="mb-items"></div>
+        <div class="calc" id="mb-totals"></div>
+        <input class="field" id="mb-q" placeholder="+ Søg ingrediens…" oninput="onDraftSearch(this.value)" style="margin-top:10px" />
+        <div id="mb-results"></div>
+        <button class="food-btn" onclick="saveDraftMeal()">Gem måltid</button>
+        ${draftMeal.id ? `<button class="ghost-btn danger" onclick="deleteMeal('${draftMeal.id}')">Slet måltid</button>` : ''}
+      `);
+      renderDraftItems();
+    }
+
+    function renderDraftItems() {
+      const box = document.getElementById('mb-items');
+      if (!box) return;
+      box.innerHTML = draftMeal.items.length ? draftMeal.items.map((it, i) => {
+        const fd = getFood(it.foodId);
+        return `<div class="ing-row"><span>${esc(fd ? fd.name : 'Ukendt')}</span>
+          <input class="field small" type="number" inputmode="decimal" value="${it.grams}" oninput="draftMeal.items[${i}].grams=parseFloat(this.value)||0; renderDraftTotals()" /><span class="unit">g</span>
+          <button class="x" onclick="draftMeal.items.splice(${i},1); renderDraftItems()">×</button></div>`;
+      }).join('') : `<p class="hint">Ingen ingredienser endnu – søg herunder.</p>`;
+      renderDraftTotals();
+    }
+
+    function renderDraftTotals() {
+      const box = document.getElementById('mb-totals');
+      if (!box || !draftMeal) return;
+      const t = mealTotals(draftMeal);
+      const per = draftMeal.portions || 1;
+      box.innerHTML = `<div><strong>${r0(t.kcal)}</strong><span>kcal i alt</span></div>
+        <div><strong>${r0(t.kcal / per)}</strong><span>kcal/portion</span></div>
+        <div><strong>${r0(t.p / per)}</strong><span>protein/port.</span></div>
+        <div><strong>${r0(t.grams / per)}</strong><span>g/portion</span></div>`;
+    }
+
+    function onDraftSearch(v) {
+      foodQuery = v;
+      const box = document.getElementById('mb-results');
+      if (!v.trim()) { box.innerHTML = ''; return; }
+      const res = searchLocal(v, false);
+      box.innerHTML = res.slice(0, 12).map((i) => resultRow(i, 'pick')).join('') +
+        `<button class="ghost-btn" onclick="searchOnline()">🔎 Søg online</button><div id="online-results"></div>`;
+    }
+
+    function addDraftItem(foodId) {
+      if (!draftMeal) return;
+      const fd = getFood(foodId);
+      draftMeal.items.push({ foodId, grams: fd.servingG || 100 });
+      // Hvis vi kom fra "opret madvare", så genåbn byggeren
+      if (!document.getElementById('mb-items')) {
+        const d = draftMeal;
+        openMealBuilder(null);
+        draftMeal = d;
+        document.getElementById('mb-name').value = d.name;
+        document.getElementById('mb-por').value = d.portions;
+      }
+      const q = document.getElementById('mb-q');
+      if (q) q.value = '';
+      document.getElementById('mb-results').innerHTML = '';
+      renderDraftItems();
+    }
+
+    function saveDraftMeal() {
+      if (!draftMeal.name.trim()) { showToast('Giv måltidet et navn'); return; }
+      if (!draftMeal.items.length) { showToast('Tilføj mindst én ingrediens'); return; }
+      const id = draftMeal.id || 'm_' + uid();
+      food.meals[id] = { ...draftMeal, id, name: draftMeal.name.trim(), portions: draftMeal.portions || 1 };
+      saveFood();
+      closeSheet();
+      state.foodTab = 'meals';
+      saveState(false);
+      render();
+      showToast('Måltid gemt');
+    }
+
+    function deleteMeal(id) {
+      delete food.meals[id];
+      food.favorites = food.favorites.filter((r) => r !== 'meal:' + id);
+      food.recent = food.recent.filter((r) => r !== 'meal:' + id);
+      saveFood();
+      closeSheet();
+      render();
+    }
+
+    // ---------- Vand, vægt, mål ----------
+    function addWater(ml) {
+      const log = dayLog(foodDate, true);
+      log.water = Math.max(0, (log.water || 0) + ml);
+      saveFood();
+      render();
+    }
+
+    function saveWeight() {
+      const kg = numVal('bw-input');
+      if (kg < 30 || kg > 300) { showToast('Skriv en gyldig vægt'); return; }
+      const date = dayKey();
+      food.weights = food.weights.filter((w) => w.date !== date);
+      food.weights.push({ date, kg: r1(kg) });
+      food.weights.sort((a, b) => a.date.localeCompare(b.date));
+      saveFood();
+      render();
+      showToast(`Vægt gemt: ${r1(kg)} kg`);
+    }
+
+    function deleteWeight(date) {
+      food.weights = food.weights.filter((w) => w.date !== date);
+      saveFood();
+      render();
+    }
+
+    function saveGoals() {
+      food.goals = {
+        kcal: numVal('g-kcal') || 2700, protein: numVal('g-p'), carbs: numVal('g-c'), fat: numVal('g-f'), water: numVal('g-w') || 3000
+      };
+      saveFood();
+      render();
+      showToast('Mål gemt');
+    }
+
+    function updateGoalHint() {
+      const k = numVal('g-p') * 4 + numVal('g-c') * 4 + numVal('g-f') * 9;
+      document.getElementById('g-hint').textContent = `Makroerne giver ${r0(k)} kcal (mål: ${r0(numVal('g-kcal'))} kcal)`;
+    }
+
+    // ---------- Grafer (SVG) ----------
+    function lineChart(points, opts = {}) {
+      if (points.length < 2) {
+        return `<div class="chart-empty">${opts.empty || 'Grafen kommer, når der er mindst to målinger.'}</div>`;
+      }
+      const W = 320, H = 150, pl = 34, pr = 10, pt = 14, pb = 22;
+      const xs = points.map((p) => p.t), ys = points.map((p) => p.y);
+      let x0 = Math.min(...xs), x1 = Math.max(...xs);
+      if (x1 === x0) x1 = x0 + 1;
+      let y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const padY = Math.max((y1 - y0) * 0.2, Math.abs(y1) * 0.005, 0.2);
+      y0 -= padY; y1 += padY;
+      const X = (t) => pl + ((t - x0) / (x1 - x0)) * (W - pl - pr);
+      const Y = (y) => pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb);
+      const color = opts.color || '#db2777';
+      const line = points.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+      const area = `${line} L${X(points[points.length - 1].t).toFixed(1)},${H - pb} L${X(points[0].t).toFixed(1)},${H - pb} Z`;
+      const ticks = [y0 + padY, (y0 + y1) / 2, y1 - padY];
+      const fmtD = (t) => new Date(t).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' });
+      const last = points[points.length - 1];
+      const gid = 'g' + Math.random().toString(36).slice(2, 7);
+      return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+        ${ticks.map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#d5f3ec" stroke-width="1"/>
+          <text x="${pl - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#4b7f78">${r1(v)}</text>`).join('')}
+        <path d="${area}" fill="url(#${gid})"/>
+        <path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${points.map((p) => `<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3" fill="#fff" stroke="${color}" stroke-width="2"/>`).join('')}
+        <text x="${pl}" y="${H - 6}" font-size="10" fill="#4b7f78">${fmtD(x0)}</text>
+        <text x="${W - pr}" y="${H - 6}" font-size="10" fill="#4b7f78" text-anchor="end">${fmtD(last.t)}</text>
+      </svg>`;
+    }
+
+    function barChart(bars, goal, color) {
+      const W = 320, H = 150, pl = 34, pr = 10, pt = 12, pb = 22;
+      const max = Math.max(goal || 0, ...bars.map((b) => b.y), 1) * 1.1;
+      const bw = (W - pl - pr) / bars.length;
+      const Y = (y) => pt + (1 - y / max) * (H - pt - pb);
+      return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+        ${goal ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="${pl - 5}" y="${(Y(goal) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#0d9488">${r0(goal)}</text>` : ''}
+        ${bars.map((b, i) => {
+          const h = (H - pt - pb) - (Y(b.y) - pt);
+          return `<rect x="${(pl + i * bw + bw * 0.18).toFixed(1)}" y="${Y(b.y).toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="3" fill="${b.today ? '#f97316' : color}"/>
+            ${i % 2 === 0 || bars.length <= 7 ? `<text x="${(pl + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="9" fill="#4b7f78" text-anchor="middle">${b.label}</text>` : ''}`;
+        }).join('')}
+      </svg>`;
+    }
+
+    // Styrke pr. øvelse: estimeret 1RM (Epley) eller topvægt pr. træningspas
+    function bestReps(reps) {
+      return Math.max(0, ...String(reps || '').split('/')[0].split(/[-,\s]+/).map((n) => parseInt(n, 10)).filter((n) => !isNaN(n)));
+    }
+    function e1rm(weight, reps) {
+      const w = firstNumber(weight), r = bestReps(reps);
+      if (w == null || r <= 0) return null;
+      return r === 1 ? w : r1(w * (1 + r / 30));
+    }
+    function exerciseSeries(exId, mode) {
+      const pts = [];
+      const val = (w, reps) => mode === 'top' ? firstNumber(w) : e1rm(w, reps);
+      const start = val(state.startWeights[exId], EXERCISES[exId].startReps);
+      if (start != null) pts.push({ t: new Date(state.createdAt).getTime(), y: start });
+      Object.values(state.sessions).forEach((s) => {
+        const e = s.entries[exId];
+        if (!e || countSets(e.reps) === 0) return;
+        const y = val(e.weight || state.weights[exId], e.reps);
+        if (y != null) pts.push({ t: new Date(e.at || s.startedAt).getTime(), y });
+      });
+      return pts.sort((a, b) => a.t - b.t);
+    }
+
+    function setChartEx(v) { chartEx = v; render(); }
+    function setChartMode(v) { chartMode = v; render(); }
+
+    function renderStrengthChart() {
+      const options = Object.entries(EXERCISES).filter(([, ex]) => !ex.noProgress)
+        .map(([id, ex]) => `<option value="${id}" ${id === chartEx ? 'selected' : ''}>${esc(ex.name)}</option>`).join('');
+      const pts = exerciseSeries(chartEx, chartMode);
+      const first = pts[0], last = pts[pts.length - 1];
+      const delta = pts.length >= 2 ? r1(last.y - first.y) : null;
+      return `
+        <div class="stat-card">
+          <h3>Styrke over tid</h3>
+          <select class="field" onchange="setChartEx(this.value)">${options}</select>
+          <div class="chips" style="margin:8px 0 4px">
+            <button class="chip ${chartMode === 'e1rm' ? 'on' : ''}" onclick="setChartMode('e1rm')">Estimeret 1RM</button>
+            <button class="chip ${chartMode === 'top' ? 'on' : ''}" onclick="setChartMode('top')">Arbejdsvægt</button>
+          </div>
+          ${lineChart(pts, { color: '#db2777', empty: 'Log reps på øvelsen et par gange, så tegnes din kurve her.' })}
+          <p class="hint">${pts.length ? `Nu: <strong>${last.y} kg</strong>${delta != null ? ` · ${delta >= 0 ? '+' : ''}${delta} kg siden start` : ''}` : ''}
+          ${chartMode === 'e1rm' ? ' · 1RM beregnet ud fra dit bedste sæt (vægt × (1 + reps/30)).' : ''}</p>
+        </div>`;
+    }
+
+    // ---------- Rendering af Mad ----------
+    function macroBar(label, val, goal, cls) {
+      const pct = goal ? Math.min(100, (val / goal) * 100) : 0;
+      return `<div class="macro">
+        <div class="macro-top"><span>${label}</span><strong>${r0(val)}<small> / ${r0(goal)} g</small></strong></div>
+        <div class="macro-bar"><div class="${cls}" style="width:${pct}%"></div></div></div>`;
+    }
+
+    function renderFoodToday() {
+      const key = foodDate;
+      const t = dayTotals(key);
+      const g = food.goals;
+      const left = g.kcal - t.kcal;
+      const pct = g.kcal ? Math.min(100, (t.kcal / g.kcal) * 100) : 0;
+      const log = dayLog(key);
+      const water = log.water || 0;
+      const glasses = Math.round(g.water / 250);
+      const filled = Math.min(glasses, Math.round(water / 250));
+
+      const slots = SLOTS.map((s) => {
+        const items = log.entries.filter((e) => e.slot === s.id);
+        const kcal = items.reduce((a, e) => a + e.kcal, 0);
+        return `<div class="slot-card">
+          <div class="slot-head"><h3>${s.name}</h3><span>${r0(kcal)} kcal</span></div>
+          ${items.map((e) => `<div class="entry">
+            <div><div class="e-name">${e.type === 'meal' ? '🍱 ' : ''}${esc(e.name)}</div>
+            <div class="e-sub">${esc(e.amount)} · P ${r0(e.p)} · K ${r0(e.c)} · F ${r0(e.f)}</div></div>
+            <div class="e-right"><strong>${r0(e.kcal)}</strong><button class="x" onclick="deleteEntry('${key}','${e.id}')" aria-label="Slet">×</button></div>
+          </div>`).join('')}
+          <button class="add-link" onclick="goAdd('${s.id}')">+ Tilføj til ${s.name.toLowerCase()}</button>
+        </div>`;
+      }).join('');
+
+      return `
+        ${renderWarning()}
+        <div class="date-nav">
+          <button onclick="foodDate=shiftDay(foodDate,-1); render()">‹</button>
+          <span>${dayLabel(key)}</span>
+          <button onclick="foodDate=shiftDay(foodDate,1); render()" ${key === dayKey() ? 'disabled' : ''}>›</button>
+        </div>
+        <div class="food-hero">
+          <div class="label">Kalorier</div>
+          <div class="hero-row">
+            <div class="kpi"><div class="big">${r0(t.kcal)}<small>/${r0(g.kcal)}</small></div><div class="hint">kcal spist</div></div>
+            <div class="kpi right"><div class="big">${r0(Math.abs(left))}</div><div class="hint">${left >= 0 ? 'kcal tilbage' : 'kcal over'}</div></div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="stat-card">
+          ${macroBar('Protein', t.p, g.protein, 'm-p')}
+          ${macroBar('Kulhydrat', t.c, g.carbs, 'm-c')}
+          ${macroBar('Fedt', t.f, g.fat, 'm-f')}
+        </div>
+        <div class="stat-card water">
+          <div class="slot-head"><h3>💧 Vand</h3><span><strong>${(water / 1000).toFixed(2).replace('.', ',')}</strong> / ${(g.water / 1000).toFixed(1).replace('.', ',')} L</span></div>
+          <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<span class="glass ${i < filled ? 'full' : ''}"></span>`).join('')}</div>
+          <div class="btn-row three">
+            <button class="ghost-btn" onclick="addWater(-250)">− 250 ml</button>
+            <button class="ghost-btn" onclick="addWater(250)">+ 250 ml</button>
+            <button class="ghost-btn" onclick="addWater(500)">+ 500 ml</button>
+          </div>
+        </div>
+        ${slots}`;
+    }
+
+    function goAdd(slot) {
+      addSlot = slot;
+      state.foodTab = 'add';
+      saveState(false);
+      render();
+    }
+
+    function renderFoodAdd() {
+      return `
+        ${renderWarning()}
+        <div class="add-actions">
+          <button class="scan-btn" onclick="openScanner()"><span class="big-ico">▥</span>Scan stregkode</button>
+          <button class="scan-btn alt" onclick="openFoodForm(null)"><span class="big-ico">✎</span>Opret madvare</button>
+        </div>
+        <div class="chips">${SLOTS.map((s) => `<button class="chip ${s.id === addSlot ? 'on' : ''}" onclick="addSlot='${s.id}'; render()">${s.name}</button>`).join('')}</div>
+        <input class="field search" id="food-q" placeholder="🔎 Søg madvare eller eget måltid…" value="${esc(foodQuery)}" oninput="onFoodSearch(this.value)" />
+        <div id="food-results">${renderSearchResults(foodQuery)}</div>`;
+    }
+
+    function renderFoodMeals() {
+      const meals = Object.values(food.meals);
+      const customs = Object.values(food.foods).sort((a, b) => a.name.localeCompare(b.name, 'da'));
+      return `
+        ${renderWarning()}
+        <button class="food-btn" onclick="openMealBuilder(null)">+ Nyt måltid / meal prep</button>
+        <div class="list-title">Mine måltider</div>
+        ${meals.length ? meals.map((m) => resultRow({ ref: 'meal:' + m.id, meal: m })).join('') : `<p class="hint">Lav fx din meal prep som ét måltid: læg alle ingredienser ind, sæt antal portioner – så logger du en portion med ét tryk.</p>`}
+        <div class="list-title">Mine madvarer (egne + scannede)</div>
+        ${customs.length ? customs.map((f) => resultRow({ ref: f.id, fd: f })).join('') : `<p class="hint">Madvarer du scanner eller opretter, samles her.</p>`}`;
+    }
+
+    function renderFoodBody() {
+      const last = food.weights[food.weights.length - 1];
+      const pts = food.weights.map((w) => { const [y, m, d] = w.date.split('-').map(Number); return { t: new Date(y, m - 1, d).getTime(), y: w.kg }; });
+      const first = food.weights[0];
+      const days = Array.from({ length: 14 }, (_, i) => shiftDay(dayKey(), i - 13));
+      const bars = days.map((k) => ({ label: String(parseInt(k.slice(8), 10)), y: r0(dayTotals(k).kcal), today: k === dayKey() }));
+      const avgProt = r0(days.slice(-7).reduce((a, k) => a + dayTotals(k).p, 0) / 7);
+      return `
+        ${renderWarning()}
+        <div class="stat-card">
+          <h3>⚖️ Kropsvægt</h3>
+          <div class="form-grid">
+            <input class="field" id="bw-input" type="number" inputmode="decimal" step="0.1" placeholder="kg" value="${last ? last.kg : ''}" />
+            <button class="food-btn slim" onclick="saveWeight()">Gem i dag</button>
+          </div>
+          ${lineChart(pts, { color: '#f97316', empty: 'Vej dig et par dage, så kommer din vægtkurve her.' })}
+          ${first && last && food.weights.length > 1 ? `<p class="hint">${r1(last.kg - first.kg) >= 0 ? '+' : ''}${r1(last.kg - first.kg)} kg siden ${new Date(first.date).toLocaleDateString('da-DK')}</p>` : ''}
+        </div>
+        <div class="stat-card">
+          <h3>🔥 Kalorier – sidste 14 dage</h3>
+          ${barChart(bars, food.goals.kcal, '#fdba74')}
+          <p class="hint">Stiplet linje = dit mål. Gennemsnit protein sidste 7 dage: <strong>${avgProt} g</strong></p>
+        </div>
+        ${food.weights.length ? `<div class="stat-card"><h3>Seneste vejninger</h3>
+          ${food.weights.slice(-8).reverse().map((w) => `<div class="row"><span>${new Date(w.date).toLocaleDateString('da-DK', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          <span><strong>${w.kg} kg</strong> <button class="x" onclick="deleteWeight('${w.date}')">×</button></span></div>`).join('')}</div>` : ''}`;
+    }
+
+    function renderFoodGoals() {
+      const g = food.goals;
+      return `
+        ${renderWarning()}
+        <div class="stat-card">
+          <h3>🎯 Dagligt mål</h3>
+          <div class="form-grid">
+            <label>Kalorier (kcal)<input class="field" id="g-kcal" type="number" inputmode="numeric" value="${g.kcal}" oninput="updateGoalHint()" /></label>
+            <label>Protein (g)<input class="field" id="g-p" type="number" inputmode="numeric" value="${g.protein}" oninput="updateGoalHint()" /></label>
+            <label>Kulhydrat (g)<input class="field" id="g-c" type="number" inputmode="numeric" value="${g.carbs}" oninput="updateGoalHint()" /></label>
+            <label>Fedt (g)<input class="field" id="g-f" type="number" inputmode="numeric" value="${g.fat}" oninput="updateGoalHint()" /></label>
+            <label>Vand (ml)<input class="field" id="g-w" type="number" inputmode="numeric" value="${g.water}" /></label>
+          </div>
+          <p class="hint" id="g-hint" style="margin:8px 0"></p>
+          <button class="food-btn" onclick="saveGoals()">Gem mål</button>
+        </div>
+        <div class="stat-card">
+          <h3>Om madværdierne</h3>
+          <p class="hint">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.). Du kan altid rette en vare, så den passer til pakken.</p>
+        </div>`;
+    }
+
+    function renderFood() {
+      switch (state.foodTab) {
+        case 'add': return renderFoodAdd();
+        case 'meals': return renderFoodMeals();
+        case 'body': return renderFoodBody();
+        case 'goals': return renderFoodGoals();
+        default: return renderFoodToday();
+      }
+    }
+  </script>
+
+  <script>
+    const APP_VERSION = '2.0';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -525,7 +1580,9 @@
         lastReps,
         startWeights: clone(weights),
         // sessions["2026-W49:tue"] = { week, dayId, startedAt, finished, finishedAt, entries: { exId: { reps, done, weight } } }
-        sessions: {}
+        sessions: {},
+        section: 'train',
+        foodTab: 'today'
       };
     }
 
@@ -543,6 +1600,8 @@
       s.startWeights = { ...base.startWeights, ...(saved.startWeights || {}) };
       s.sessions = (saved.sessions && typeof saved.sessions === 'object') ? saved.sessions : {};
       if (!(DAY_IDS.includes(s.activeTab) || s.activeTab === 'stats')) s.activeTab = base.activeTab;
+      if (!['train', 'food'].includes(s.section)) s.section = 'train';
+      if (!['today', 'add', 'meals', 'body', 'goals'].includes(s.foodTab)) s.foodTab = 'today';
       return s;
     }
 
@@ -761,7 +1820,7 @@
     // Backup
     // ------------------------------------------------------------------
     async function exportBackup() {
-      const data = JSON.stringify({ app: 'tmpl', version: 1, exportedAt: new Date().toISOString(), state }, null, 2);
+      const data = JSON.stringify({ app: 'tmpl', version: 2, exportedAt: new Date().toISOString(), state, food }, null, 2);
       const fileName = `tmpl-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const file = new File([data], fileName, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -790,6 +1849,7 @@
           else throw new Error('ugyldig');
           if (!confirm('Erstat dine nuværende data med denne backup?')) return;
           state = next;
+          if (parsed.food) { food = normalizeFood(parsed.food); saveFood(); }
           saveState();
           render();
           showToast('Backup indlæst');
@@ -833,6 +1893,12 @@
     // Rendering
     // ------------------------------------------------------------------
     function updateHeader() {
+      if (state.section === 'food' && typeof food !== 'undefined') {
+        const t = dayTotals(dayKey());
+        document.getElementById('pill-sessions').textContent = `${Math.round(t.kcal)} kcal`;
+        document.getElementById('pill-sets').textContent = `P ${Math.round(t.p)} g`;
+        return;
+      }
       const w = weekStats();
       document.getElementById('pill-sessions').textContent = `${w.sessions}/4 pas`;
       document.getElementById('pill-sets').textContent = `${w.pct}%`;
@@ -848,7 +1914,34 @@
       return '';
     }
 
+    function selectSection(sec) {
+      state.section = sec;
+      saveState(false);
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function selectFoodTab(t) {
+      state.foodTab = t;
+      if (t === 'today') foodDate = dayKey();
+      saveState(false);
+      render();
+      window.scrollTo(0, 0);
+    }
+
     function renderTabs() {
+      document.getElementById('section-nav').innerHTML = `
+        <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')">🏛️ Træning</button>
+        <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')">🍽️ Mad</button>`;
+      if (state.section === 'food') {
+        const ft = [
+          { id: 'today', label: 'Dagbog', sub: 'I dag' }, { id: 'add', label: 'Tilføj', sub: 'Søg/scan' },
+          { id: 'meals', label: 'Måltider', sub: 'Mine' }, { id: 'body', label: 'Krop', sub: 'Vægt' }, { id: 'goals', label: 'Mål', sub: 'Makro' }
+        ];
+        document.getElementById('tabs-nav').innerHTML = ft.map((t) =>
+          `<button class="tab-btn ${state.foodTab === t.id ? 'active food' : ''}" onclick="selectFoodTab('${t.id}')"><span>${t.label}</span><span class="sub">${t.sub}</span></button>`).join('');
+        return;
+      }
       const tabs = [
         { id: 'tue', label: 'Tirsdag', sub: 'Upper', cls: 'upper' },
         { id: 'thu', label: 'Torsdag', sub: 'Lower', cls: 'lower' },
@@ -999,6 +2092,8 @@
           <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>
         </div>
 
+        ${renderStrengthChart()}
+
         ${histHtml}
 
         <div class="stat-card">
@@ -1009,7 +2104,7 @@
 
         <div class="stat-card">
           <h3>Backup</h3>
-          <p class="hint" style="margin-bottom:4px;">Dine data ligger på telefonen. Tag en backup en gang imellem – og brug den, hvis du skifter telefon.</p>
+          <p class="hint" style="margin-bottom:4px;">Træning og mad ligger på telefonen. Tag en backup en gang imellem – og brug den, hvis du skifter telefon.</p>
           <div class="btn-row">
             <button class="ghost-btn" onclick="exportBackup()">Eksportér</button>
             <button class="ghost-btn" onclick="document.getElementById('import-file').click()">Importér</button>
@@ -1021,10 +2116,13 @@
     }
 
     function render() {
+      document.body.classList.toggle('food-mode', state.section === 'food');
       renderTabs();
       updateHeader();
       document.getElementById('app-content').innerHTML =
-        state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab);
+        state.section === 'food' ? renderFood()
+        : state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab);
+      if (state.section === 'food' && state.foodTab === 'goals') updateGoalHint();
     }
 
     render();
