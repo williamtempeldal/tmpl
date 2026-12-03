@@ -1,6 +1,6 @@
 // TMPL service worker: offline + automatiske opdateringer.
-// Når du ændrer filerne, så hæv versionen her (fx tmpl-v6), så telefonen henter det nye.
-const CACHE = 'tmpl-v6';
+// Når du ændrer filerne, så hæv versionen her (fx tmpl-v7), så telefonen henter det nye.
+const CACHE = 'tmpl-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

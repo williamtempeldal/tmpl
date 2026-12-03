@@ -575,6 +575,11 @@
     .day-banner h2 { font-size: 24px; }
     .food-hero .kpi.right .big { font-size: 38px; }
     .food-hero .hero-row { gap: 10px; }
+    .quick-btn { width: 100%; border: 1.5px dashed var(--food-3); background: var(--food-soft); color: var(--food-4); border-radius: 16px;
+      padding: 13px 12px; font-size: 15px; font-weight: 900; cursor: pointer; margin-bottom: 10px; text-align: center; }
+    .quick-btn span { font-weight: 700; font-size: 12px; color: var(--muted); }
+    label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 6px 2px; }
+    label.check input { width: 20px; height: 20px; accent-color: var(--food-4); }
   </style>
 </head>
 <body>
@@ -635,7 +640,17 @@
       ['Mørk chokolade 70%', 600, 7.8, 46, 43, 20], ['Mælkechokolade', 535, 7.7, 59, 30, 20], ['Chips', 536, 7, 53, 34, 50],
       ['Pizza (margherita)', 250, 11, 31, 9, 300], ['Burger (fastfood)', 255, 13, 28, 10, 220], ['Cola', 42, 0, 10.6, 0, 330],
       ['Cola zero', 0.3, 0, 0, 0, 330], ['Appelsinjuice', 45, 0.7, 10.4, 0.2, 250], ['Øl (pilsner)', 42, 0.4, 3.2, 0, 330],
-      ['Kaffe (sort)', 2, 0.1, 0, 0, 250]
+      ['Kaffe (sort)', 2, 0.1, 0, 0, 250],
+      // Bager
+      ['Pizzasnegl', 290, 10, 35, 12, 100], ['Kanelsnegl', 400, 6, 50, 19, 100], ['Croissant', 406, 8, 46, 21, 60],
+      ['Rundstykke (hvidt)', 270, 9, 50, 3.5, 60], ['Grovbolle', 250, 10, 42, 4.5, 70], ['Tebirkes', 420, 7, 42, 25, 70],
+      ['Wienerbrød / spandauer', 420, 6, 45, 24, 90], ['Pølsehorn', 300, 10, 30, 15, 80], ['Muffin (chokolade)', 420, 6, 50, 22, 90],
+      ['Donut', 420, 5, 50, 22, 60], ['Brownie', 450, 5, 55, 23, 60], ['Bagel', 257, 10, 50, 1.6, 90],
+      ['Boller (hvede)', 280, 9, 50, 5, 60], ['Skagenrundstykke', 300, 9, 52, 6, 70],
+      // Takeaway / færdigmad
+      ['Toast (skinke & ost)', 260, 14, 26, 11, 150], ['Sandwich (kylling)', 220, 12, 25, 8, 200], ['Durum / shawarma', 220, 12, 22, 9, 400],
+      ['Sushi (blandet)', 150, 5, 28, 2, 250], ['Pølse i brød (hotdog)', 270, 10, 25, 15, 150], ['Lasagne', 160, 9, 13, 8, 350],
+      ['Kebab-pizza', 270, 13, 28, 12, 350], ['Pad thai', 170, 7, 22, 6, 350]
     ];
     const BASE = {};
     BASE_FOODS.forEach(([name, kcal, p, c, f, s], i) => {
@@ -653,7 +668,8 @@
         meals: {},      // egne måltider / meal prep
         log: {},        // log['2026-12-03'] = { entries: [...], water: ml }
         weights: [],    // [{ date, kg }]
-        recent: []
+        recent: [],
+        quick: {}       // gemte hurtigvalg (navn + kcal/makroer pr. portion)
       };
     }
 
@@ -669,7 +685,8 @@
         meals: saved.meals || {},
         log: saved.log || {},
         weights: Array.isArray(saved.weights) ? saved.weights : [],
-        recent: Array.isArray(saved.recent) ? saved.recent : []
+        recent: Array.isArray(saved.recent) ? saved.recent : [],
+        quick: saved.quick || {}
       };
     }
 
@@ -903,11 +920,18 @@
     // ---------- Søgning ----------
     const norm = (s) => String(s || '').toLowerCase();
 
+    function refToItem(ref) {
+      if (ref.startsWith('meal:')) { const m = food.meals[ref.slice(5)]; return m && { ref, meal: m }; }
+      if (ref.startsWith('quick:')) { const qk = food.quick[ref.slice(6)]; return qk && { ref, quick: qk }; }
+      const fd = getFood(ref); return fd && { ref, fd };
+    }
+
     function searchLocal(q, includeMeals = true) {
       const words = norm(q).split(/\s+/).filter(Boolean);
       const match = (text) => words.every((w) => norm(text).includes(w));
       const out = [];
       if (includeMeals) Object.values(food.meals).forEach((m) => { if (match(m.name)) out.push({ ref: 'meal:' + m.id, meal: m }); });
+      if (includeMeals) Object.values(food.quick).forEach((qk) => { if (match(qk.name)) out.push({ ref: 'quick:' + qk.id, quick: qk }); });
       Object.values(food.foods).forEach((f) => { if (match(f.name + ' ' + (f.brand || ''))) out.push({ ref: f.id, fd: f }); });
       Object.values(BASE).forEach((f) => { if (match(f.name)) out.push({ ref: f.id, fd: f }); });
       out.sort((a, b) => (isFav(b.ref) ? 1 : 0) - (isFav(a.ref) ? 1 : 0));
@@ -915,6 +939,13 @@
     }
 
     function resultRow(item, action) {
+      if (item.quick) {
+        const qk = item.quick;
+        return `<button class="result" onclick="openQuickAdd('${qk.id}')">
+          <span class="r-main"><span class="r-name">⚡ ${esc(qk.name)}</span>
+          <span class="r-sub">Hurtigvalg · ${r0(qk.kcal)} kcal · P ${r0(qk.p)} · K ${r0(qk.c)} · F ${r0(qk.f)}</span></span>
+          ${isFav(item.ref) ? '<span class="r-star">★</span>' : ''}</button>`;
+      }
       if (item.meal) {
         const t = mealTotals(item.meal);
         const per = item.meal.portions || 1;
@@ -933,8 +964,8 @@
 
     function renderSearchResults(q) {
       if (!q.trim()) {
-        const favs = food.favorites.map((ref) => ref.startsWith('meal:') ? (food.meals[ref.slice(5)] && { ref, meal: food.meals[ref.slice(5)] }) : (getFood(ref) && { ref, fd: getFood(ref) })).filter(Boolean);
-        const recent = food.recent.filter((r) => !isFav(r)).map((ref) => ref.startsWith('meal:') ? (food.meals[ref.slice(5)] && { ref, meal: food.meals[ref.slice(5)] }) : (getFood(ref) && { ref, fd: getFood(ref) })).filter(Boolean);
+        const favs = food.favorites.map(refToItem).filter(Boolean);
+        const recent = food.recent.filter((r) => !isFav(r)).map(refToItem).filter(Boolean);
         let html = '';
         if (favs.length) html += `<div class="list-title">★ Favoritter</div>${favs.map((i) => resultRow(i)).join('')}`;
         if (recent.length) html += `<div class="list-title">Seneste</div>${recent.map((i) => resultRow(i)).join('')}`;
@@ -1122,6 +1153,81 @@
       box.classList.remove('open');
       box.innerHTML = '';
       document.body.classList.remove('no-scroll');
+    }
+
+    // ---------- Hurtig-tilføj (uden stregkode / estimat) ----------
+    function openQuickAdd(quickId) {
+      const qk = quickId ? food.quick[quickId] : null;
+      const v = (x) => (qk && x != null ? x : '');
+      openSheet(`
+        <div class="sheet-head">
+          <div><h3>⚡ Hurtig-tilføj</h3>
+          <p class="hint">Til ting uden stregkode – fx en pizzasnegl fra bageren. Skriv dit bedste estimat for hele portionen.</p></div>
+          ${qk ? `<button class="star ${isFav('quick:' + qk.id) ? 'on' : ''}" onclick="toggleFav('quick:${qk.id}'); this.classList.toggle('on')" aria-label="Favorit">★</button>` : ''}
+        </div>
+        <label>Hvad har du spist?<input class="field" id="qa-name" value="${esc(v(qk && qk.name))}" placeholder="fx Pizzasnegl" /></label>
+        <div class="form-grid">
+          <label class="span2">Kalorier (kcal)<input class="field big" id="qa-kcal" type="number" inputmode="decimal" value="${v(qk && qk.kcal)}" placeholder="regnes ud fra makroer" oninput="qaManualKcal=true" /></label>
+          <label>Protein (g)<input class="field" id="qa-p" type="number" inputmode="decimal" value="${v(qk && qk.p)}" oninput="qaMacroInput()" /></label>
+          <label>Kulhydrat (g)<input class="field" id="qa-c" type="number" inputmode="decimal" value="${v(qk && qk.c)}" oninput="qaMacroInput()" /></label>
+          <label>Fedt (g)<input class="field" id="qa-f" type="number" inputmode="decimal" value="${v(qk && qk.f)}" oninput="qaMacroInput()" /></label>
+          <label>Antal<input class="field" id="qa-n" type="number" inputmode="decimal" value="1" step="0.5" /></label>
+          <label class="span2">Måltid${slotSelect('qa-slot', addSlot)}</label>
+        </div>
+        ${qk ? '' : `<label class="check"><input type="checkbox" id="qa-save" checked /> Gem som hurtigvalg til næste gang</label>`}
+        <button class="food-btn" onclick="saveQuickAdd('${quickId || ''}')">Tilføj</button>
+        ${qk ? `<button class="ghost-btn danger" onclick="deleteQuick('${qk.id}')">Slet hurtigvalg</button>` : ''}
+      `);
+      qaManualKcal = !!qk;
+    }
+
+    let qaManualKcal = false;
+    // Udfylder kalorier automatisk ud fra makroerne, indtil du selv skriver kalorier
+    function qaMacroInput() {
+      if (qaManualKcal && document.getElementById('qa-kcal').value !== '') return;
+      const k = numVal('qa-p') * 4 + numVal('qa-c') * 4 + numVal('qa-f') * 9;
+      document.getElementById('qa-kcal').value = k ? r0(k) : '';
+      qaManualKcal = false;
+    }
+
+    function saveQuickAdd(quickId) {
+      const name = document.getElementById('qa-name').value.trim() || 'Hurtig-tilføj';
+      const p = numVal('qa-p'), c = numVal('qa-c'), f = numVal('qa-f');
+      let kcal = numVal('qa-kcal');
+      if (!kcal) kcal = p * 4 + c * 4 + f * 9;
+      if (!kcal) { showToast('Skriv kalorier eller makroer'); return; }
+      const n = numVal('qa-n') || 1;
+      const slot = document.getElementById('qa-slot').value;
+      let ref = quickId ? 'quick:' + quickId : null;
+      const saveBox = document.getElementById('qa-save');
+      if (quickId) {
+        food.quick[quickId] = { ...food.quick[quickId], name, kcal: r1(kcal), p: r1(p), c: r1(c), f: r1(f) };
+      } else if (saveBox && saveBox.checked) {
+        const id = 'q_' + uid();
+        food.quick[id] = { id, name, kcal: r1(kcal), p: r1(p), c: r1(c), f: r1(f) };
+        ref = 'quick:' + id;
+      }
+      dayLog(foodDate, true).entries.push({
+        id: uid(), slot, type: 'quick', ref, name, amount: n === 1 ? '1 stk (estimat)' : `${r1(n)} stk (estimat)`,
+        kcal: r1(kcal * n), p: r1(p * n), c: r1(c * n), f: r1(f * n), at: new Date().toISOString()
+      });
+      if (ref) pushRecent(ref);
+      addSlot = slot;
+      saveFood();
+      closeSheet();
+      state.foodTab = 'today';
+      saveState(false);
+      render();
+      showToast(`${name} tilføjet – ${r0(kcal * n)} kcal`);
+    }
+
+    function deleteQuick(id) {
+      delete food.quick[id];
+      food.favorites = food.favorites.filter((r) => r !== 'quick:' + id);
+      food.recent = food.recent.filter((r) => r !== 'quick:' + id);
+      saveFood();
+      closeSheet();
+      render();
     }
 
     // ---------- Egne måltider / meal prep ----------
@@ -1460,7 +1566,7 @@
         return `<div class="slot-card">
           <div class="slot-head"><h3>${s.name}</h3><span>${r0(kcal)} kcal</span></div>
           ${items.map((e) => `<div class="entry">
-            <div><div class="e-name">${e.type === 'meal' ? '🍱 ' : ''}${esc(e.name)}</div>
+            <div><div class="e-name">${e.type === 'meal' ? '🍱 ' : e.type === 'quick' ? '⚡ ' : ''}${esc(e.name)}</div>
             <div class="e-sub">${esc(e.amount)} · P ${r0(e.p)} · K ${r0(e.c)} · F ${r0(e.f)}</div></div>
             <div class="e-right"><strong>${r0(e.kcal)}</strong><button class="x" onclick="deleteEntry('${key}','${e.id}')" aria-label="Slet">×</button></div>
           </div>`).join('')}
@@ -1514,6 +1620,7 @@
           <button class="scan-btn" onclick="openScanner()"><span class="big-ico">▥</span>Scan stregkode</button>
           <button class="scan-btn alt" onclick="openFoodForm(null)"><span class="big-ico">✎</span>Opret madvare</button>
         </div>
+        <button class="quick-btn" onclick="openQuickAdd()">⚡ Hurtig-tilføj <span>– kalorier & makroer uden stregkode</span></button>
         <div class="chips">${SLOTS.map((s) => `<button class="chip ${s.id === addSlot ? 'on' : ''}" onclick="addSlot='${s.id}'; render()">${s.name}</button>`).join('')}</div>
         <input class="field search" id="food-q" placeholder="🔎 Søg madvare eller eget måltid…" value="${esc(foodQuery)}" oninput="onFoodSearch(this.value)" />
         <div id="food-results">${renderSearchResults(foodQuery)}</div>`;
@@ -1527,6 +1634,7 @@
         <button class="food-btn" onclick="openMealBuilder(null)">+ Nyt måltid / meal prep</button>
         <div class="list-title">Mine måltider</div>
         ${meals.length ? meals.map((m) => resultRow({ ref: 'meal:' + m.id, meal: m })).join('') : `<p class="hint">Lav fx din meal prep som ét måltid: læg alle ingredienser ind, sæt antal portioner – så logger du en portion med ét tryk.</p>`}
+        ${Object.keys(food.quick).length ? `<div class="list-title">Mine hurtigvalg</div>${Object.values(food.quick).map((qk) => resultRow({ ref: 'quick:' + qk.id, quick: qk })).join('')}` : ''}
         <div class="list-title">Mine madvarer (egne + scannede)</div>
         ${customs.length ? customs.map((f) => resultRow({ ref: f.id, fd: f })).join('') : `<p class="hint">Madvarer du scanner eller opretter, samles her.</p>`}`;
     }
@@ -1595,7 +1703,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.3';
+    const APP_VERSION = '2.4';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
