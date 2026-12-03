@@ -558,24 +558,27 @@
     .scan-manual { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .scan-manual .field { background: rgba(255,255,255,0.95); }
     .scan-manual .food-btn { padding: 11px 18px; }
+    /* v2.3: ingen topbar – større navigation og større hero */
+    .topbar { padding-top: calc(env(safe-area-inset-top) + 10px); }
+    .section-switch { padding: 0 12px 10px; gap: 8px; }
+    .sec-btn { padding: 14px 6px; font-size: 17px; border-radius: 16px; }
+    .tabs { gap: 7px; padding: 0 12px 12px; }
+    .tab-btn { padding: 11px 4px; font-size: 13px; border-radius: 14px; }
+    .tab-btn .sub { font-size: 10px; }
+    .saved { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 12px; z-index: 40; margin: 0;
+      background: rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); pointer-events: none; }
+    .food-hero, .stat-card.hero { padding: 22px 20px; }
+    .food-hero .kpi .big, .stat-card.hero .kpi .big { font-size: 58px; }
+    .food-hero .kpi .big small, .stat-card.hero .kpi .big small { font-size: 22px; }
+    .food-hero .hint, .stat-card.hero .hint { font-size: 14px; }
+    .day-banner { padding: 22px 20px 18px; }
+    .day-banner h2 { font-size: 24px; }
+    .food-hero .kpi.right .big { font-size: 38px; }
+    .food-hero .hero-row { gap: 10px; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <header>
-      <div class="brand">
-        <img src="icon-192.png" alt="" />
-        <div>
-          <h1>TMPL</h1>
-          <span>Træning &amp; mad</span>
-        </div>
-      </div>
-      <span class="saved" id="saved">Gemt ✓</span>
-      <div class="week-pill" onclick="selectTab('stats')">
-        <span id="pill-sessions">0/4 pas</span>
-        <span class="muted" id="pill-sets">0%</span>
-      </div>
-    </header>
     <nav class="section-switch" id="section-nav"></nav>
     <nav class="tabs" id="tabs-nav"></nav>
   </div>
@@ -584,6 +587,7 @@
 
   <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
   <div class="toast" id="toast"></div>
+  <span class="saved" id="saved">Gemt ✓</span>
   <div class="scanner" id="scanner"></div>
   <div class="sheet-backdrop" id="sheet-backdrop" onclick="backdropClick(event)"><div class="sheet" id="sheet"></div></div>
 
@@ -1591,7 +1595,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.2';
+    const APP_VERSION = '2.3';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2019,6 +2023,7 @@
     // Rendering
     // ------------------------------------------------------------------
     function updateHeader() {
+      if (!document.getElementById('pill-sessions')) return;
       if (state.section === 'food' && typeof food !== 'undefined') {
         const t = dayTotals(dayKey());
         document.getElementById('pill-sessions').textContent = `${Math.round(t.kcal)} kcal`;
