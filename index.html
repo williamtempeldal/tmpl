@@ -524,6 +524,40 @@
     .chart { width: 100%; height: auto; display: block; margin: 6px 0 4px; }
     .chart-empty { background: var(--surface-2); border: 1.5px dashed var(--border); border-radius: 14px; padding: 22px 14px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin: 8px 0; }
     body.food-mode .chart-empty { background: #fffaf5; border-color: #fed7aa; }
+    /* Makrofordeling */
+    .span2 { grid-column: 1 / -1; }
+    .field.big { font-size: 26px; font-weight: 900; font-style: italic; text-align: center; color: var(--food-4); }
+    .split-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; margin: 6px 0 6px; background: #fff1e6; }
+    .split-bar > div { height: 100%; transition: width 0.25s; }
+    .split-legend { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .split-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+    /* Fuldskærmsscanner */
+    body.no-scroll { overflow: hidden; }
+    .scanner { position: fixed; inset: 0; z-index: 80; background: #000; display: none; }
+    .scanner.open { display: block; }
+    .scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .scan-shade { position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 46% 20% at 50% 45%, rgba(0,0,0,0) 98%, rgba(0,0,0,0.45) 100%); }
+    .scan-frame { position: absolute; left: 50%; top: 45%; width: 78vw; max-width: 420px; height: 34vw; max-height: 190px; transform: translate(-50%, -50%); }
+    .scan-frame > span { position: absolute; width: 34px; height: 34px; border: 4px solid var(--food-2); }
+    .scan-frame > span:nth-child(1) { left: 0; top: 0; border-right: none; border-bottom: none; border-radius: 14px 0 0 0; }
+    .scan-frame > span:nth-child(2) { right: 0; top: 0; border-left: none; border-bottom: none; border-radius: 0 14px 0 0; }
+    .scan-frame > span:nth-child(3) { left: 0; bottom: 0; border-right: none; border-top: none; border-radius: 0 0 0 14px; }
+    .scan-frame > span:nth-child(4) { right: 0; bottom: 0; border-left: none; border-top: none; border-radius: 0 0 14px 0; }
+    .scan-frame .scan-line { top: 50%; left: 8%; right: 8%; }
+    .scan-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0)); }
+    .scan-title { color: #fff; font-weight: 900; font-style: italic; font-size: 17px; }
+    .scan-round { width: 46px; height: 46px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); color: #fff; font-size: 20px; cursor: pointer;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .scan-round.on { background: var(--food-1); color: #000; box-shadow: 0 0 18px rgba(253, 224, 71, 0.8); }
+    .scan-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(0,0,0,0.7), rgba(0,0,0,0)); }
+    .scan-bottom p { color: #fff; text-align: center; font-weight: 800; margin: 0 0 12px; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+    .scan-manual { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .scan-manual .field { background: rgba(255,255,255,0.95); }
+    .scan-manual .food-btn { padding: 11px 18px; }
   </style>
 </head>
 <body>
@@ -550,6 +584,7 @@
 
   <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
   <div class="toast" id="toast"></div>
+  <div class="scanner" id="scanner"></div>
   <div class="sheet-backdrop" id="sheet-backdrop" onclick="backdropClick(event)"><div class="sheet" id="sheet"></div></div>
 
   <script>
@@ -982,27 +1017,54 @@
     let scanStream = null;
     let scanning = false;
 
+    // Fuldskærmsscanner med lommelygte
+    let scanTrack = null;
+    let torchOn = false;
+
     async function openScanner() {
-      openSheet(`
-        <h3>Scan stregkode</h3>
-        <div class="scan-box"><video id="scan-video" playsinline muted autoplay></video><div class="scan-line"></div></div>
-        <p class="hint" id="scan-msg">Hold stregkoden inden for rammen.</p>
-        <div class="form-grid" style="margin-top:10px">
-          <input class="field" id="scan-manual" inputmode="numeric" placeholder="…eller tast stregkoden" />
-          <button class="food-btn slim" onclick="lookupBarcode(document.getElementById('scan-manual').value)">Slå op</button>
-        </div>`);
+      const box = document.getElementById('scanner');
+      box.innerHTML = `
+        <video id="scan-video" playsinline muted autoplay></video>
+        <div class="scan-shade"></div>
+        <div class="scan-frame"><span></span><span></span><span></span><span></span><div class="scan-line"></div></div>
+        <div class="scan-top">
+          <button class="scan-round" onclick="closeScanner()" aria-label="Luk">✕</button>
+          <span class="scan-title">Scan stregkode</span>
+          <button class="scan-round" id="torch-btn" onclick="toggleTorch()" aria-label="Lommelygte" style="visibility:hidden">🔦</button>
+        </div>
+        <div class="scan-bottom">
+          <p id="scan-msg">Hold stregkoden inden for rammen</p>
+          <div class="scan-manual">
+            <input class="field" id="scan-manual" inputmode="numeric" placeholder="…eller tast stregkoden" />
+            <button class="food-btn slim" onclick="manualLookup()">Slå op</button>
+          </div>
+        </div>`;
+      box.classList.add('open');
+      document.body.classList.add('no-scroll');
       const msg = (t) => { const el = document.getElementById('scan-msg'); if (el) el.textContent = t; };
+
       if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
         msg('Denne browser kan ikke scanne automatisk – tast stregkoden ind herunder.');
         return;
       }
       try {
         const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
-        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
         const video = document.getElementById('scan-video');
-        if (!video) { stopScanner(); return; }
+        if (!video || !box.classList.contains('open')) { stopScanner(); return; }
         video.srcObject = scanStream;
         await video.play();
+        scanTrack = scanStream.getVideoTracks()[0];
+
+        // Autofokus + lommelygte, hvis telefonen understøtter det
+        const caps = scanTrack.getCapabilities ? scanTrack.getCapabilities() : {};
+        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+          scanTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+        }
+        if (caps.torch) document.getElementById('torch-btn').style.visibility = 'visible';
+
         scanning = true;
         const loop = async () => {
           if (!scanning) return;
@@ -1010,13 +1072,13 @@
             const codes = await detector.detect(video);
             if (codes.length) {
               const code = codes[0].rawValue;
-              stopScanner();
+              closeScanner();
               if (navigator.vibrate) navigator.vibrate(60);
               lookupBarcode(code);
               return;
             }
           } catch (e) {}
-          setTimeout(loop, 200);
+          setTimeout(loop, 150);
         };
         loop();
       } catch (e) {
@@ -1024,9 +1086,38 @@
       }
     }
 
+    async function toggleTorch() {
+      if (!scanTrack) return;
+      torchOn = !torchOn;
+      try {
+        await scanTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+        document.getElementById('torch-btn').classList.toggle('on', torchOn);
+      } catch (e) {
+        torchOn = false;
+        showToast('Lommelygten kunne ikke tændes');
+      }
+    }
+
+    function manualLookup() {
+      const v = document.getElementById('scan-manual').value;
+      if (!v.trim()) return;
+      closeScanner();
+      lookupBarcode(v);
+    }
+
     function stopScanner() {
       scanning = false;
+      torchOn = false;
       if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+      scanTrack = null;
+    }
+
+    function closeScanner() {
+      stopScanner();
+      const box = document.getElementById('scanner');
+      box.classList.remove('open');
+      box.innerHTML = '';
+      document.body.classList.remove('no-scroll');
     }
 
     // ---------- Egne måltider / meal prep ----------
@@ -1207,9 +1298,42 @@
       showToast('Mål gemt');
     }
 
-    function updateGoalHint() {
+    // Makroer <-> kalorier: skriv kalorier => forslag til makroer; ret en makro => kalorier opdateres
+    function suggestMacros(kcal) {
+      const lastW = food.weights.length ? food.weights[food.weights.length - 1].kg : null;
+      const protein = lastW ? lastW * 2 : (kcal * 0.25) / 4;   // 2 g pr. kg kropsvægt (ellers 25 % af kcal)
+      const fat = (kcal * 0.25) / 9;                           // 25 % af kalorierne
+      const carbs = Math.max(0, (kcal - protein * 4 - fat * 9) / 4);
+      return { protein: r0(protein), carbs: r0(carbs), fat: r0(fat) };
+    }
+
+    function onKcalInput() {
+      const kcal = numVal('g-kcal');
+      if (kcal <= 0) { updateGoalHint(); return; }
+      const m = suggestMacros(kcal);
+      document.getElementById('g-p').value = m.protein;
+      document.getElementById('g-c').value = m.carbs;
+      document.getElementById('g-f').value = m.fat;
+      updateGoalHint();
+    }
+
+    function onMacroInput() {
       const k = numVal('g-p') * 4 + numVal('g-c') * 4 + numVal('g-f') * 9;
-      document.getElementById('g-hint').textContent = `Makroerne giver ${r0(k)} kcal (mål: ${r0(numVal('g-kcal'))} kcal)`;
+      document.getElementById('g-kcal').value = r0(k);
+      updateGoalHint();
+    }
+
+    function updateGoalHint() {
+      const p = numVal('g-p'), c = numVal('g-c'), f = numVal('g-f');
+      const k = p * 4 + c * 4 + f * 9 || 1;
+      const pct = (x) => Math.round((x / k) * 100);
+      document.getElementById('g-split').innerHTML = `
+        <div class="split-bar"><div class="m-p" style="width:${pct(p * 4)}%"></div><div class="m-c" style="width:${pct(c * 4)}%"></div><div class="m-f" style="width:${pct(f * 9)}%"></div></div>
+        <div class="split-legend"><span><i class="m-p"></i>Protein ${pct(p * 4)}%</span><span><i class="m-c"></i>Kulhydrat ${pct(c * 4)}%</span><span><i class="m-f"></i>Fedt ${pct(f * 9)}%</span></div>`;
+      const lastW = food.weights.length ? food.weights[food.weights.length - 1].kg : null;
+      document.getElementById('g-hint').textContent = lastW
+        ? `Protein: ${(p / lastW).toFixed(1).replace('.', ',')} g pr. kg kropsvægt (${lastW} kg)`
+        : 'Tip: log din vægt under Krop, så foreslås protein ud fra 2 g pr. kg.';
     }
 
     // ---------- Grafer (SVG) ----------
@@ -1438,13 +1562,15 @@
         <div class="stat-card">
           <h3>🎯 Dagligt mål</h3>
           <div class="form-grid">
-            <label>Kalorier (kcal)<input class="field" id="g-kcal" type="number" inputmode="numeric" value="${g.kcal}" oninput="updateGoalHint()" /></label>
-            <label>Protein (g)<input class="field" id="g-p" type="number" inputmode="numeric" value="${g.protein}" oninput="updateGoalHint()" /></label>
-            <label>Kulhydrat (g)<input class="field" id="g-c" type="number" inputmode="numeric" value="${g.carbs}" oninput="updateGoalHint()" /></label>
-            <label>Fedt (g)<input class="field" id="g-f" type="number" inputmode="numeric" value="${g.fat}" oninput="updateGoalHint()" /></label>
+            <label class="span2">Kalorier (kcal)<input class="field big" id="g-kcal" type="number" inputmode="numeric" value="${g.kcal}" oninput="onKcalInput()" /></label>
+            <label>Protein (g)<input class="field" id="g-p" type="number" inputmode="numeric" value="${g.protein}" oninput="onMacroInput()" /></label>
+            <label>Kulhydrat (g)<input class="field" id="g-c" type="number" inputmode="numeric" value="${g.carbs}" oninput="onMacroInput()" /></label>
+            <label>Fedt (g)<input class="field" id="g-f" type="number" inputmode="numeric" value="${g.fat}" oninput="onMacroInput()" /></label>
             <label>Vand (ml)<input class="field" id="g-w" type="number" inputmode="numeric" value="${g.water}" /></label>
           </div>
+          <div id="g-split"></div>
           <p class="hint" id="g-hint" style="margin:8px 0"></p>
+          <p class="hint" style="margin:0 0 4px">Skriv kalorier, så foreslås makroerne. Ret en makro, så følger kalorierne med.</p>
           <button class="food-btn" onclick="saveGoals()">Gem mål</button>
         </div>
         <div class="stat-card">
@@ -1465,7 +1591,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.0';
+    const APP_VERSION = '2.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
