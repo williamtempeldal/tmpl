@@ -725,6 +725,14 @@
     .mz-legend i.l0 { background: #d6e6e2; } .mz-legend i.l1 { background: #fecdd3; } .mz-legend i.l3 { background: #fb7185; } .mz-legend i.l4 { background: #e11d48; }
     body.dark .mz-legend i.l0 { background: #243b37; }
     .mz-miss { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--lower-soft); font-size: 13px; line-height: 1.45; }
+    /* Fold-ud-kort */
+    details.fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    details.fold > summary::-webkit-details-marker { display: none; }
+    details.fold > summary h3 { margin: 0; }
+    .fold-ico { font-size: 18px; color: var(--muted); transition: transform 0.2s; }
+    details.fold[open] > summary { margin-bottom: 8px; }
+    details.fold[open] .fold-ico { transform: rotate(180deg); }
+    .sec-btn.food:not(.active) .sec-ico { fill: currentColor !important; }
   </style>
 </head>
 <body>
@@ -2130,7 +2138,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.0';
+    const APP_VERSION = '3.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3168,6 +3176,7 @@
         </div>`;
     }
 
+    const openFolds = { days: false, prog: false };
     function renderStats() {
       const w = weekStats();
       let verdict = 'Ny uge – første pas sætter tonen!';
@@ -3233,22 +3242,22 @@
           <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugen gennemført · ${verdict}</p>
         </div>
 
-        <div class="stat-card">
-          <h3>Fordeling på dage</h3>
+        <details class="stat-card fold" ${openFolds.days ? 'open' : ''} ontoggle="openFolds.days=this.open">
+          <summary><h3>Fordeling på dage</h3><span class="fold-ico">▾</span></summary>
           ${dayRows}
           <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>
-        </div>
+        </details>
 
         ${renderMuscleCard()}
         ${renderStrengthChart()}
 
         ${histHtml}
 
-        <div class="stat-card">
-          <h3>Progression</h3>
+        <details class="stat-card fold" ${openFolds.prog ? 'open' : ''} ontoggle="openFolds.prog=this.open">
+          <summary><h3>Progression</h3><span class="fold-ico">▾</span></summary>
           <p class="hint" style="margin-bottom:4px;">Vægt nu og ændring siden ${since}</p>
           ${progRows}
-        </div>
+        </details>
 
         <div class="stat-card">
           <h3>Backup</h3>
