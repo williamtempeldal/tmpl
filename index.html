@@ -843,6 +843,57 @@
     .reset-btn { width: 100%; margin-top: 8px; font-size: 13px; }
     .reset-note { margin: 6px 0 0; }
     .reset-note a { color: var(--lower); font-weight: 800; }
+
+    /* ================== BUNDMENU + I DAG ================== */
+    :root { --bn-h: 64px; }
+    body { padding-bottom: calc(var(--bn-h) + 30px + env(safe-area-inset-bottom)) !important; }
+    .topbar .section-switch { display: none !important; }
+    body.no-tabs .topbar { display: none; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: calc(var(--bn-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; max-width: 640px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--border); }
+    body.dark .bottom-nav { background: rgba(10, 18, 18, 0.92); }
+    body.dark.food-mode .bottom-nav { background: rgba(11, 10, 28, 0.92); }
+    .bn-btn { border: none; background: none; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; cursor: pointer; }
+    .bn-btn b { font-size: 22px; line-height: 1.1; filter: grayscale(0.7); opacity: 0.75; transition: transform 0.15s; }
+    .bn-btn.on { color: var(--lower); }
+    body.food-mode .bn-btn.on { color: var(--food-4); }
+    .bn-btn.on b { filter: none; opacity: 1; transform: translateY(-2px) scale(1.08); }
+    .bn-fab { justify-self: center; width: 56px; height: 56px; border-radius: 50%; border: none; margin-top: -26px; font-size: 30px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, var(--upper), var(--lower)); box-shadow: 0 8px 20px rgba(219, 39, 119, 0.35); }
+    .bottom-actions { bottom: calc(var(--bn-h) + env(safe-area-inset-bottom)) !important; padding-bottom: 10px !important; }
+    body.add-tab { padding-bottom: calc(var(--bn-h) + 120px + env(safe-area-inset-bottom)) !important; }
+    .toast { bottom: calc(var(--bn-h) + 18px + env(safe-area-inset-bottom)) !important; }
+    .plus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .plus-grid button { border: 1px solid var(--border); background: var(--surface-2); border-radius: 18px; padding: 16px 8px; font-family: inherit; font-weight: 800; font-size: 14px; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .plus-grid b { font-size: 26px; }
+    .home-head { margin: calc(env(safe-area-inset-top) + 14px) 2px 14px; }
+    .hh-date { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .hh-hi { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
+    .page-title { font-size: 28px; font-weight: 900; margin: calc(env(safe-area-inset-top) + 14px) 2px 12px; letter-spacing: -0.5px; }
+    .home-train, .home-rest { color: #fff; cursor: pointer; background: linear-gradient(120deg, var(--upper), var(--lower)) !important; border: none !important; }
+    .home-rest { background: linear-gradient(120deg, #64748b, var(--upper)) !important; }
+    .home-train .label, .home-rest .label { color: rgba(255,255,255,0.85) !important; }
+    .ht-big { font-size: 26px; font-weight: 900; font-style: italic; margin: 4px 0 6px; }
+    .ht-bar { height: 8px; border-radius: 9px; background: rgba(255,255,255,0.3); overflow: hidden; margin-bottom: 10px; }
+    .ht-bar i { display: block; height: 100%; background: #fff; border-radius: 9px; }
+    .ht-btn { background: rgba(255,255,255,0.25); border-radius: 14px; padding: 11px; font-weight: 900; text-align: center; }
+    .home-food { display: flex; gap: 14px; align-items: center; cursor: pointer; }
+    .ring { flex: 0 0 auto; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
+      background: conic-gradient(var(--food-4) calc(var(--p) * 1%), var(--food-soft) 0); }
+    .ring > div { width: 86px; height: 86px; border-radius: 50%; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring b { font-size: 21px; font-weight: 900; }
+    .ring span { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .hm { flex: 1; min-width: 0; }
+    .hm-left { font-weight: 900; font-size: 14px; margin-bottom: 4px; }
+    .hm-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+    .bar-track { height: 7px; border-radius: 9px; background: var(--surface-2); overflow: hidden; margin-top: 3px; border: 1px solid var(--border); }
+    .bar-track i { display: block; height: 100%; border-radius: 9px; }
+    .home-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .home-mini .stat-card { cursor: pointer; margin-bottom: 12px; }
+    .hmi-top { font-size: 18px; }
+    .muted-s { font-size: 12px; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -852,6 +903,7 @@
   </div>
 
   <main class="container" id="app-content"></main>
+  <nav class="bottom-nav" id="bottom-nav"></nav>
 
   <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
   <div class="toast" id="toast"></div>
@@ -2438,7 +2490,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.0';
+    const APP_VERSION = '4.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2619,7 +2671,7 @@
       s.startWeights = { ...base.startWeights, ...(saved.startWeights || {}) };
       s.sessions = (saved.sessions && typeof saved.sessions === 'object') ? saved.sessions : {};
       if (!(DAY_IDS.includes(s.activeTab) || s.activeTab === 'stats')) s.activeTab = base.activeTab;
-      if (!['train', 'food'].includes(s.section)) s.section = 'train';
+      if (!['home', 'train', 'food', 'stats'].includes(s.section)) s.section = 'home';
       if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
       s.resets = saved.resets && typeof saved.resets === 'object' ? saved.resets : {};
       s.season = typeof saved.season === 'string' ? saved.season : (saved.xmas ? 'auto' : 'off');
@@ -3058,6 +3110,9 @@
     }
 
     function renderTabs() {
+      renderBottomNav();
+      document.body.classList.toggle('no-tabs', state.section === 'home' || state.section === 'stats');
+      if (state.section === 'home' || state.section === 'stats') { document.getElementById('section-nav').innerHTML = ''; document.getElementById('tabs-nav').innerHTML = ''; return; }
       document.getElementById('section-nav').innerHTML = `
         <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="7.5" y="10.8" width="9" height="2.4" rx="1"/><rect x="16.5" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg> Træning</button>
         <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 6.6c.5-1.9 1.9-3.3 3.6-3.6.2 1.9-1.2 3.6-3.6 3.6z"/><path d="M16.6 7.4c-1.6 0-2.6.9-4.4.9-1.8 0-2.9-.9-4.5-.9C5.2 7.4 3.2 9.6 3.2 13c0 4.3 3 8.6 5.3 8.6 1.4 0 2-.8 3.6-.8 1.6 0 2.1.8 3.6.8 2.4 0 5.1-4.3 5.1-8.4 0-3.6-2-5.8-4.2-5.8z"/></svg> Mad</button>`;
@@ -3489,7 +3544,6 @@
         <summary><h3>${title}</h3><span class="fold-ico">▾</span></summary>${body}</details>`;
     }
     function renderStats() {
-      if (statsView === 'stats') return renderDeepStats();
       const w = weekStats();
       let verdict = 'Ny uge – første pas sætter tonen!';
       if (w.pct >= 100) verdict = 'Alle sæt i hus. Maksimal disciplin! 🏛️';
@@ -3689,6 +3743,8 @@
       updateHeader();
       document.getElementById('app-content').innerHTML =
         (typeof renderBackupBanner === 'function' ? renderBackupBanner() : '') + (state.section === 'food' ? renderFood()
+        : state.section === 'home' ? renderHome()
+        : state.section === 'stats' ? renderDeepStats()
         : state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab));
       if (state.section === 'food' && state.foodTab === 'goals') updateGoalHint();
     }
@@ -3977,6 +4033,7 @@
     let statsView = 'overview';
     function setStatsView(v) { statsView = v; render(); window.scrollTo(0, 0); }
     function renderStatsSwitch() {
+      if (true) return '';
       return `<div class="seg-switch">
         <button class="${statsView === 'overview' ? 'on' : ''}" onclick="setStatsView('overview')">Overblik</button>
         <button class="${statsView === 'stats' ? 'on' : ''}" onclick="setStatsView('stats')">📊 Stats</button>
@@ -4205,7 +4262,7 @@
       const recent = A.filter((x) => x.perf != null).slice(-6);
       const form = recent.length >= 2 ? mean(recent.map((x) => x.perf)) * 100 : null;
       return `
-        ${renderStatsSwitch()}
+        <h2 class="page-title">📊 Stats</h2>
         <div class="stat-card hero stats-hero">
           <div class="label">Alt i alt</div>
           <div class="tiles">
@@ -4224,6 +4281,105 @@
         ${renderRelative(A)}
         ${renderHabits(A)}
         ${renderFoodStats()}
+        ${renderWrappedCard()}`;
+    }
+
+    // ------------------------------------------------------------------
+    // Bundmenu + "I dag"-forside
+    // ------------------------------------------------------------------
+    const SECTIONS = ['home', 'train', 'food', 'stats'];
+    function renderBottomNav() {
+      const b = (id, ico, label) => `<button class="bn-btn ${state.section === id ? 'on' : ''}" onclick="selectSection('${id}')"><b>${ico}</b>${label}</button>`;
+      document.getElementById('bottom-nav').innerHTML =
+        b('home', '🏠', 'I dag') + b('train', '🏋️', 'Træning') +
+        `<button class="bn-fab" onclick="openPlusMenu()" aria-label="Hurtig tilføj">＋</button>` +
+        b('food', '🍎', 'Mad') + b('stats', '📊', 'Stats');
+    }
+    function openPlusMenu() {
+      const td = todayTrainingDay();
+      openSheet(`<h3 style="margin:0 0 12px">Hurtig tilføj</h3>
+        <div class="plus-grid">
+          <button onclick="closeSheet(); state.section='food'; openScanner()"><b>▥</b>Scan stregkode</button>
+          <button onclick="closeSheet(); state.section='food'; goAdd(defaultSlot())"><b>🔎</b>Søg mad</button>
+          <button onclick="closeSheet(); state.section='food'; render(); openQuickAdd()"><b>⚡</b>Hurtig kcal</button>
+          <button onclick="foodDate = dayKey(); addWater(250); closeSheet(); showToast('+250 ml vand 💧')"><b>💧</b>+ 1 glas vand</button>
+          <button onclick="closeSheet(); goTrain('${td.id}')"><b>🏋️</b>${td.today ? 'Dagens træning' : 'Næste træning'}</button>
+          <button onclick="closeSheet(); state.section='food'; state.foodTab='body'; render(); window.scrollTo(0,0)"><b>⚖️</b>Kropsvægt</button>
+        </div>`);
+    }
+    function todayTrainingDay() {
+      const order = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const d0 = new Date().getDay();
+      for (let i = 0; i < 7; i++) { const id = order[(d0 + i) % 7]; if (DAY_IDS.includes(id)) return { id, today: i === 0, inDays: i }; }
+      return { id: DAY_IDS[0], today: false, inDays: 0 };
+    }
+    function goTrain(dayId) { state.section = 'train'; state.activeTab = dayId; saveState(false); render(); window.scrollTo(0, 0); }
+    function greeting() {
+      const h = new Date().getHours();
+      return h < 5 ? 'God nat' : h < 10 ? 'Godmorgen' : h < 17 ? 'Goddag' : 'Godaften';
+    }
+    function renderHome() {
+      const now = new Date();
+      const dateTxt = now.toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' });
+      const td = todayTrainingDay();
+      const day = DAYS[td.id];
+      const st = sessionStats(td.id);
+      const exCount = day.items.length;
+      const typeTxt = day.type === 'upper' ? 'Upper' : 'Lower';
+      let trainCard;
+      if (td.today) {
+        const started = st.trained;
+        if (st.exercisesDone >= exCount) st.finished = true;
+        trainCard = `<div class="stat-card home-train" onclick="goTrain('${td.id}')">
+          <div class="label">I dag · ${typeTxt}</div>
+          <div class="ht-big">${st.finished ? 'Pas klaret 💪' : started ? `${st.exercisesDone} af ${exCount} øvelser` : `${exCount} øvelser · ${st.planned} sæt`}</div>
+          ${started ? `<div class="ht-bar"><i style="width:${Math.min(100, st.pct)}%"></i></div>` : ''}
+          <div class="ht-btn">${st.finished ? 'Se passet' : started ? '▶ Fortsæt træning' : '▶ Start træning'}</div>
+        </div>`;
+      } else {
+        trainCard = `<div class="stat-card home-rest" onclick="goTrain('${td.id}')">
+          <div class="label">I dag</div>
+          <div class="ht-big">Hviledag 😴</div>
+          <p style="margin:4px 0 0;font-weight:700">Næste pas: ${esc(day.short)} (${typeTxt}) – ${td.inDays === 1 ? 'i morgen' : `om ${td.inDays} dage`}</p>
+        </div>`;
+      }
+      const t = dayTotals(dayKey());
+      const g = food.goals;
+      const pct = Math.min(1, t.kcal / (g.kcal || 1));
+      const left = Math.round(g.kcal - t.kcal);
+      const macro = (label, v, goal, color) => `<div class="hm-row"><span>${label}</span><b>${r0(v)}/${r0(goal)} g</b></div><div class="bar-track"><i style="width:${Math.min(100, (v / (goal || 1)) * 100)}%;background:${color}"></i></div>`;
+      const water = (food.log[dayKey()] && food.log[dayKey()].water) || 0;
+      const w = weekStats();
+      const weeks = [...new Set(Object.values(state.sessions).map((s) => s.week))].sort();
+      let streak = 0;
+      for (let i = weeks.length - 1; i >= 0; i--) { if (weekStats(weeks[i]).sessions >= DAY_IDS.length) streak++; else if (weeks[i] !== weekKey()) break; }
+      return `
+        <div class="home-head">
+          <div class="hh-date">${dateTxt}</div>
+          <div class="hh-hi">${greeting()} 👋</div>
+        </div>
+        ${trainCard}
+        <div class="stat-card home-food" onclick="selectSection('food')">
+          <div class="ring" style="--p:${(pct * 100).toFixed(1)}"><div><b>${numTxt(t.kcal)}</b><span>af ${numTxt(g.kcal)}</span></div></div>
+          <div class="hm">
+            <div class="hm-left">${left >= 0 ? `${numTxt(left)} kcal tilbage` : `${numTxt(-left)} kcal over`}</div>
+            ${macro('Protein', t.p, g.protein, 'var(--food-4)')}
+            ${macro('Kulhydrat', t.c, g.carbs, 'var(--food-1)')}
+            ${macro('Fedt', t.f, g.fat, 'var(--lower)')}
+          </div>
+        </div>
+        <div class="home-mini">
+          <div class="stat-card" onclick="foodDate = dayKey(); addWater(250); showToast('+250 ml vand 💧')">
+            <div class="hmi-top">💧 <b>${numTxt(water / 1000, 2)} L</b></div>
+            <div class="muted-s">af ${numTxt(g.water / 1000, 1)} L · tryk +250 ml</div>
+            <div class="bar-track"><i style="width:${Math.min(100, water / g.water * 100)}%;background:#38bdf8"></i></div>
+          </div>
+          <div class="stat-card" onclick="selectSection('stats')">
+            <div class="hmi-top">🔥 <b>${streak} ${streak === 1 ? 'uge' : 'uger'}</b></div>
+            <div class="muted-s">fulde uger i træk</div>
+            <div class="muted-s" style="margin-top:6px"><b style="color:var(--text)">${w.sessions}/${DAY_IDS.length}</b> pas denne uge</div>
+          </div>
+        </div>
         ${renderWrappedCard()}`;
     }
 
@@ -4249,8 +4405,9 @@
         const t = e.changedTouches[0];
         const dx = t.clientX - sx, dy = t.clientY - sy;
         if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-        const target = dx < 0 ? 'food' : 'train';
-        if (state.section === target) return;
+        const i = SECTIONS.indexOf(state.section);
+        const target = SECTIONS[i + (dx < 0 ? 1 : -1)];
+        if (!target) return;
         const c = document.getElementById('app-content');
         selectSection(target);
         if (c) { c.classList.remove('swipe-l', 'swipe-r'); void c.offsetWidth; c.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r'); }
@@ -4265,6 +4422,7 @@
       return DAY_IDS[0];
     }
     function openOnToday() {
+      state.section = 'home';
       state.activeTab = nextTrainingDay();
       state.foodTab = 'today';
       foodDate = dayKey();
