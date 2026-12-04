@@ -814,6 +814,9 @@
     #app-content.swipe-r { animation: swipeR 0.25s ease; }
     @keyframes swipeL { from { opacity: 0.4; transform: translateX(40px); } to { opacity: 1; transform: none; } }
     @keyframes swipeR { from { opacity: 0.4; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+    .ocr-btn { width: 100%; margin: 4px 0 8px; }
+    .ocr-status { margin: 0 0 8px; font-weight: 700; color: var(--food-4); }
+    .field.ocr-filled { box-shadow: 0 0 0 2px var(--food-1); }
   </style>
 </head>
 <body>
@@ -1298,6 +1301,9 @@
         <label>Navn<input class="field" id="ff-name" value="${esc(fd.name)}" placeholder="fx Kyllingepålæg" /></label>
         <label>Mærke (valgfrit)<input class="field" id="ff-brand" value="${esc(fd.brand || '')}" /></label>
         <p class="hint" style="margin:10px 0 4px">Næringsindhold pr. 100 g (står på pakken)</p>
+        <button class="ghost-btn ocr-btn" onclick="document.getElementById('ocr-file').click()">📷 Tag billede af næringsindholdet</button>
+        <input type="file" id="ocr-file" accept="image/*" capture="environment" style="display:none" onchange="readLabelPhoto(this)" />
+        <p class="hint ocr-status" id="ocr-status" style="display:none"></p>
         <div class="form-grid">
           <label>Kalorier (kcal)<input class="field" id="ff-kcal" type="number" inputmode="decimal" value="${fd.per100.kcal}" /></label>
           <label>Protein (g)<input class="field" id="ff-p" type="number" inputmode="decimal" value="${fd.per100.p}" /></label>
@@ -1309,6 +1315,109 @@
         <button class="food-btn" onclick="saveFoodForm('${id || ''}')">Gem madvare</button>
         ${id && food.foods[id] ? `<button class="ghost-btn danger" onclick="deleteFood('${id}')">Slet madvare</button>` : ''}
       `);
+    }
+
+    // ---------- Aflæs næringsindhold fra et billede (OCR) ----------
+    let tessLoading = null;
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve();
+      if (tessLoading) return tessLoading;
+      tessLoading = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        sc.onload = () => resolve();
+        sc.onerror = () => { tessLoading = null; reject(new Error('load')); };
+        document.head.appendChild(sc);
+      });
+      return tessLoading;
+    }
+    function prepImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          g.drawImage(img, 0, 0, w, h);
+          const d = g.getImageData(0, 0, w, h), px = d.data;
+          for (let i = 0; i < px.length; i += 4) {
+            let v = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            v = Math.max(0, Math.min(255, (v - 128) * 1.5 + 128)); // mere kontrast
+            px[i] = px[i + 1] = px[i + 2] = v;
+          }
+          g.putImageData(d, 0, 0);
+          URL.revokeObjectURL(img.src);
+          resolve(c);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    // Finder kcal, protein, kulhydrat og fedt (første kolonne = pr. 100 g/ml)
+    function parseNutritionText(raw) {
+      const text = String(raw).toLowerCase()
+        .replace(/(\d)\s*[,·]\s*(\d)/g, '$1.$2')
+        .replace(/[|]/g, ' ');
+      const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      const num = (s) => { const m = String(s).match(/<?\s*(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
+      const out = {};
+      // Energi
+      let m = text.match(/(\d+(?:\.\d+)?)\s*k\s*ca[l1i]/);
+      if (m) out.kcal = parseFloat(m[1]);
+      if (out.kcal == null) {
+        const kj = lines.find((l) => /kj\s*\/\s*kcal|kj\s*-\s*kcal/.test(l));
+        const pair = kj && kj.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+        if (pair) out.kcal = parseFloat(pair[2]);
+      }
+      if (out.kcal == null) {
+        m = text.match(/(\d+(?:\.\d+)?)\s*kj/);
+        if (m) out.kcal = Math.round(parseFloat(m[1]) / 4.184);
+      }
+      const pick = (re, not) => {
+        for (const l of lines) {
+          if (!re.test(l) || (not && not.test(l))) continue;
+          const after = l.replace(/^[^0-9<]*/, '');
+          const v = num(after);
+          if (v != null) return v;
+        }
+        return null;
+      };
+      const heraf = /heraf|hvoraf|of which|mættede|mattede|sukker|sugar|saturat|umættede|enkelt|fler/;
+      out.f = pick(/fedt|fat\b|fett/, heraf);
+      out.c = pick(/kulhydrat|kulhydr|carbohydrat|kolhydrat/, heraf);
+      out.p = pick(/protein/, null);
+      const per = /100\s*ml/.test(text) ? 'ml' : 'g';
+      return { ...out, per };
+    }
+    async function readLabelPhoto(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const status = document.getElementById('ocr-status');
+      const say = (t) => { if (status) { status.style.display = 'block'; status.textContent = t; } };
+      say('Henter tekstgenkendelse…');
+      try {
+        await loadTesseract();
+        const canvas = await prepImage(file);
+        say('Læser næringsindholdet… 0%');
+        const worker = await Tesseract.createWorker(['dan', 'eng'], 1, {
+          logger: (mm) => { if (mm.status === 'recognizing text') say(`Læser næringsindholdet… ${Math.round(mm.progress * 100)}%`); }
+        });
+        const { data } = await worker.recognize(canvas);
+        await worker.terminate();
+        const r = parseNutritionText(data.text);
+        const set = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v != null && !isNaN(v)) { el.value = r1(v); el.classList.add('ocr-filled'); return 1; }
+          return 0;
+        };
+        const n = set('ff-kcal', r.kcal) + set('ff-p', r.p) + set('ff-c', r.c) + set('ff-f', r.f);
+        if (!n) say('Kunne ikke finde tallene. Prøv et skarpere billede tæt på tabellen – eller skriv dem selv.');
+        else say(`Fandt ${n} af 4 tal${r.per === 'ml' ? ' (pr. 100 ml)' : ''}. Tjek dem lige mod pakken, før du gemmer.`);
+      } catch (e) {
+        say('Kunne ikke læse billedet (kræver internet første gang). Skriv tallene selv.');
+      }
     }
 
     function numVal(elId) {
@@ -2246,7 +2355,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.7';
+    const APP_VERSION = '3.8';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
