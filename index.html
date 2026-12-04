@@ -455,8 +455,10 @@
     .x { border: none; background: #eef2ff; color: #6d28d9; width: 26px; height: 26px; border-radius: 999px; font-size: 16px; font-weight: 900; cursor: pointer; line-height: 1; }
 
     .glasses { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
-    .glass { width: 18px; height: 24px; border-radius: 3px 3px 6px 6px; border: 2px solid #99f6e4; background: #fff; }
-    .glass.full { background: linear-gradient(180deg, #5eead4, #0d9488); border-color: #0d9488; }
+    .glass { width: 18px; height: 24px; border-radius: 3px 3px 6px 6px; border: 2px solid #bae6fd; background: #fff; }
+    .glass.full, body.dark .glass.full { background: linear-gradient(180deg, #7dd3fc, #0284c7); border-color: #0284c7; }
+    .water-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
+    .water-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7dd3fc, #0284c7); transition: width 0.3s; }
     .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
 
     .add-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -629,7 +631,7 @@
     body.dark .entry, body.dark .ing-row { border-bottom-color: var(--border); }
     body.dark .x, body.dark .macro-bar, body.dark .split-bar { background: var(--surface-2); }
     body.dark .x { color: #c4b5fd; }
-    body.dark .glass { background: var(--surface-2); border-color: #1f5f57; }
+    body.dark .glass { background: var(--surface-2); border-color: #1e3a5f; }
     body.dark .sheet-grip { background: var(--border); }
     body.dark .calc > div { background: var(--food-soft); }
     body.dark .calc span { color: #c4b5fd; }
@@ -698,6 +700,13 @@
     .ba-side { color: var(--food-4); background: var(--food-soft); border: 1.5px solid #ddd6fe !important; }
     body.dark .ba-side { color: #c4b5fd; border-color: var(--border) !important; }
     body.food-mode.add-tab { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+    /* Lommelygte i bunden af scanneren */
+    .torch-big { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: none; cursor: pointer;
+      padding: 14px; margin: 0 0 10px; border-radius: 16px; background: rgba(255,255,255,0.18); color: #fff; font-size: 16px;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .torch-big span { font-size: 22px; }
+    .torch-big.on { background: #fde047; color: #111; box-shadow: 0 0 22px rgba(253, 224, 71, 0.7); }
+    .sec-btn.food:not(.active) .sec-ico { fill: var(--food-4); }
   </style>
 </head>
 <body>
@@ -1367,15 +1376,15 @@
       const box = document.getElementById('scanner');
       box.innerHTML = `
         <video id="scan-video" playsinline muted autoplay></video>
-        <div class="scan-shade"></div>
         <div class="scan-frame"><span></span><span></span><span></span><span></span><div class="scan-line"></div></div>
         <div class="scan-top">
           <button class="scan-round" onclick="closeScanner()" aria-label="Luk">✕</button>
           <span class="scan-title">Scan stregkode</span>
-          <button class="scan-round" id="torch-btn" onclick="toggleTorch()" aria-label="Lommelygte" style="visibility:hidden">🔦</button>
+          <span style="width:46px"></span>
         </div>
         <div class="scan-bottom">
           <p id="scan-msg">Hold stregkoden inden for rammen</p>
+          <button class="torch-big" id="torch-btn" onclick="toggleTorch()" style="display:none"><span>🔦</span><b id="torch-label">Tænd lommelygte</b></button>
           <div class="scan-manual">
             <input class="field" id="scan-manual" inputmode="numeric" placeholder="…eller tast stregkoden" />
             <button class="food-btn slim" onclick="manualLookup()">Slå op</button>
@@ -1405,7 +1414,7 @@
         if (caps.focusMode && caps.focusMode.includes('continuous')) {
           scanTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
         }
-        if (caps.torch) document.getElementById('torch-btn').style.visibility = 'visible';
+        if (caps.torch) document.getElementById('torch-btn').style.display = 'flex';
 
         scanning = true;
         const loop = async () => {
@@ -1434,6 +1443,7 @@
       try {
         await scanTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
         document.getElementById('torch-btn').classList.toggle('on', torchOn);
+        document.getElementById('torch-label').textContent = torchOn ? 'Sluk lommelygte' : 'Tænd lommelygte';
       } catch (e) {
         torchOn = false;
         showToast('Lommelygten kunne ikke tændes');
@@ -1904,6 +1914,7 @@
         ${renderMicroCard(key)}
         <div class="stat-card water">
           <div class="slot-head"><h3>💧 Vand</h3><span><strong>${(water / 1000).toFixed(2).replace('.', ',')}</strong> / ${(g.water / 1000).toFixed(1).replace('.', ',')} L</span></div>
+          <div class="water-bar"><div style="width:${Math.min(100, g.water ? (water / g.water) * 100 : 0)}%"></div></div>
           <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<span class="glass ${i < filled ? 'full' : ''}"></span>`).join('')}</div>
           <div class="btn-row three">
             <button class="ghost-btn" onclick="addWater(-250)">− 250 ml</button>
@@ -2101,7 +2112,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.8';
+    const APP_VERSION = '2.9';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2696,7 +2707,7 @@
     function renderTabs() {
       document.getElementById('section-nav').innerHTML = `
         <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="7.5" y="10.8" width="9" height="2.4" rx="1"/><rect x="16.5" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg> Træning</button>
-        <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')">🍽️ Mad</button>`;
+        <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 6.6c.5-1.9 1.9-3.3 3.6-3.6.2 1.9-1.2 3.6-3.6 3.6z"/><path d="M16.6 7.4c-1.6 0-2.6.9-4.4.9-1.8 0-2.9-.9-4.5-.9C5.2 7.4 3.2 9.6 3.2 13c0 4.3 3 8.6 5.3 8.6 1.4 0 2-.8 3.6-.8 1.6 0 2.1.8 3.6.8 2.4 0 5.1-4.3 5.1-8.4 0-3.6-2-5.8-4.2-5.8z"/></svg> Mad</button>`;
       if (state.section === 'food') {
         const ft = [
           { id: 'today', label: 'Dagbog', sub: 'I dag' }, { id: 'add', label: 'Tilføj', sub: 'Søg/scan' },
