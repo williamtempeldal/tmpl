@@ -661,6 +661,15 @@
     .slot-auto button { border: none; background: none; color: var(--food-4); font-weight: 900; font-size: 13px; cursor: pointer; padding: 0 0 0 6px; }
     .add-food-big { margin: 4px 0 12px; }
     .add-food-big span { font-weight: 700; font-size: 13px; opacity: 0.9; }
+    /* Spisemønster */
+    .pattern-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; background: var(--surface-2); }
+    .pattern-bar > div { height: 100%; }
+    .pattern-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+    .pl-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 2px 6px; font-size: 13px; font-weight: 700; }
+    .pl-row i { width: 10px; height: 10px; border-radius: 3px; }
+    .pl-row small { grid-column: 2 / 4; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: -2px; }
+    .insights { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
+    .insights li { margin: 4px 0; }
   </style>
 </head>
 <body>
@@ -1911,6 +1920,93 @@
         ${customs.length ? customs.map((f) => resultRow({ ref: f.id, fd: f })).join('') : `<p class="hint">Madvarer du scanner eller opretter, samles her.</p>`}`;
     }
 
+    // ---------- Spisemønster: hvornår på dagen spiser du ----------
+    let patternDays = 14;
+    const SLOT_COLORS = { breakfast: '#22d3ee', lunch: '#8b5cf6', snack: '#a5b4fc', dinner: '#db2777' };
+
+    function eatingPattern(n) {
+      const days = Array.from({ length: n }, (_, i) => shiftDay(dayKey(), -i));
+      const slotKcal = { breakfast: 0, lunch: 0, snack: 0, dinner: 0 };
+      const hours = Array(24).fill(0);
+      let total = 0, logged = 0, breakfastDays = 0, late = 0;
+      const firsts = [], lasts = [];
+      days.forEach((k) => {
+        const entries = dayLog(k).entries;
+        if (!entries.length) return;
+        logged++;
+        if (entries.some((e) => e.slot === 'breakfast')) breakfastDays++;
+        const mins = [];
+        entries.forEach((e) => {
+          total += e.kcal;
+          slotKcal[e.slot] = (slotKcal[e.slot] || 0) + e.kcal;
+          if (!e.at) return;
+          const d = new Date(e.at);
+          if (dayKey(d) !== k) return; // logget en anden dag – tidspunktet siger ikke noget
+          hours[d.getHours()] += e.kcal;
+          if (d.getHours() >= 20) late += e.kcal;
+          mins.push(d.getHours() * 60 + d.getMinutes());
+        });
+        if (mins.length) { firsts.push(Math.min(...mins)); lasts.push(Math.max(...mins)); }
+      });
+      const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+      return { total, logged, breakfastDays, slotKcal, hours, late, first: avg(firsts), last: avg(lasts), n };
+    }
+
+    const fmtTime = (m) => m == null ? '–' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+
+    function hourChart(hours) {
+      const W = 320, H = 120, pl = 6, pr = 6, pt = 8, pb = 20;
+      const max = Math.max(...hours, 1);
+      const bw = (W - pl - pr) / 24;
+      const colorFor = (h) => h >= 4 && h < 10.5 ? SLOT_COLORS.breakfast : h < 14.5 ? SLOT_COLORS.lunch : h < 17 ? SLOT_COLORS.snack : h < 21 ? SLOT_COLORS.dinner : SLOT_COLORS.snack;
+      return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+        ${hours.map((v, h) => {
+          const bh = (v / max) * (H - pt - pb);
+          return `<rect x="${(pl + h * bw + 1).toFixed(1)}" y="${(H - pb - bh).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${Math.max(v ? 2 : 0, bh).toFixed(1)}" rx="2" fill="${colorFor(h)}"/>`;
+        }).join('')}
+        ${[0, 6, 12, 18, 23].map((h) => `<text x="${(pl + h * bw + bw / 2).toFixed(1)}" y="${H - 5}" font-size="9" fill="#4b7f78" text-anchor="middle">${String(h).padStart(2, '0')}</text>`).join('')}
+      </svg>`;
+    }
+
+    function renderPatternCard() {
+      const pt = eatingPattern(patternDays);
+      const chips = [7, 14, 30].map((d) => `<button class="chip ${patternDays === d ? 'on' : ''}" onclick="patternDays=${d}; render()">${d} dage</button>`).join('');
+      if (pt.logged < 2) {
+        return `<div class="stat-card"><h3>🕒 Spisemønster</h3><div class="chips">${chips}</div>
+          <div class="chart-empty">Log mad et par dage, så viser appen her, hvornår på dagen du spiser.</div></div>`;
+      }
+      const pct = (k) => Math.round((pt.slotKcal[k] / (pt.total || 1)) * 100);
+      const perDay = (k) => r0(pt.slotKcal[k] / pt.logged);
+      const order = ['breakfast', 'lunch', 'snack', 'dinner'];
+      const bar = order.map((k) => `<div style="width:${pct(k)}%; background:${SLOT_COLORS[k]}"></div>`).join('');
+      const legend = order.map((k) => `<div class="pl-row"><i style="background:${SLOT_COLORS[k]}"></i><span>${slotName(k)}</span><strong>${pct(k)}%</strong><small>${perDay(k)} kcal/dag</small></div>`).join('');
+
+      // Indsigter
+      const tips = [];
+      const after17 = Math.round((pt.hours.slice(17).reduce((a, b) => a + b, 0) / (pt.hours.reduce((a, b) => a + b, 0) || 1)) * 100);
+      tips.push(`<strong>${after17}%</strong> af dine kalorier spiser du efter kl. 17.`);
+      tips.push(`Morgenmad logget <strong>${pt.breakfastDays} af ${pt.logged}</strong> dage${pt.breakfastDays / pt.logged < 0.5 ? ' – du springer den tit over.' : '.'}`);
+      if (pt.first != null) {
+        const win = (pt.last - pt.first) / 60;
+        tips.push(`Typisk første måltid kl. <strong>${fmtTime(pt.first)}</strong> og sidste kl. <strong>${fmtTime(pt.last)}</strong> – et spisevindue på ca. <strong>${win.toFixed(1).replace('.', ',')} timer</strong>.`);
+      }
+      const lateShare = Math.round((pt.late / (pt.total || 1)) * 100);
+      if (lateShare >= 15) tips.push(`<strong>${lateShare}%</strong> af kalorierne kommer efter kl. 20.`);
+      const biggest = order.reduce((a, b) => (pt.slotKcal[b] > pt.slotKcal[a] ? b : a));
+      tips.push(`Dit største måltid er typisk <strong>${slotName(biggest).toLowerCase()}</strong>.`);
+
+      return `<div class="stat-card">
+        <h3>🕒 Spisemønster</h3>
+        <div class="chips">${chips}</div>
+        <div class="pattern-bar">${bar}</div>
+        <div class="pattern-legend">${legend}</div>
+        <div class="list-title" style="margin-top:14px">Kalorier pr. time på dagen</div>
+        ${hourChart(pt.hours)}
+        <ul class="insights">${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
+        <p class="hint micro-note">Baseret på ${pt.logged} dage med logget mad de sidste ${pt.n} dage. Tidspunkter tæller kun mad, der er logget samme dag, som den blev spist.</p>
+      </div>`;
+    }
+
     function renderFoodBody() {
       const last = food.weights[food.weights.length - 1];
       const pts = food.weights.map((w) => { const [y, m, d] = w.date.split('-').map(Number); return { t: new Date(y, m - 1, d).getTime(), y: w.kg }; });
@@ -1934,6 +2030,7 @@
           ${barChart(bars, food.goals.kcal, '#a5b4fc')}
           <p class="hint">Stiplet linje = dit mål. Gennemsnit protein sidste 7 dage: <strong>${avgProt} g</strong></p>
         </div>
+        ${renderPatternCard()}
         ${food.weights.length ? `<div class="stat-card"><h3>Seneste vejninger</h3>
           ${food.weights.slice(-8).reverse().map((w) => `<div class="row"><span>${new Date(w.date).toLocaleDateString('da-DK', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
           <span><strong>${w.kg} kg</strong> <button class="x" onclick="deleteWeight('${w.date}')">×</button></span></div>`).join('')}</div>` : ''}`;
@@ -1976,7 +2073,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.6';
+    const APP_VERSION = '2.7';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2525,7 +2622,7 @@
       if (state.section === 'food') {
         const ft = [
           { id: 'today', label: 'Dagbog', sub: 'I dag' }, { id: 'add', label: 'Tilføj', sub: 'Søg/scan' },
-          { id: 'meals', label: 'Måltider', sub: 'Mine' }, { id: 'body', label: 'Krop', sub: 'Vægt' }, { id: 'goals', label: 'Mål', sub: 'Makro' }
+          { id: 'meals', label: 'Måltider', sub: 'Mine' }, { id: 'body', label: 'Data', sub: 'Mønster' }, { id: 'goals', label: 'Mål', sub: 'Makro' }
         ];
         document.getElementById('tabs-nav').innerHTML = ft.map((t) =>
           `<button class="tab-btn ${state.foodTab === t.id ? 'active food' : ''}" onclick="selectFoodTab('${t.id}')"><span>${t.label}</span><span class="sub">${t.sub}</span></button>`).join('');
