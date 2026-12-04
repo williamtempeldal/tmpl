@@ -2138,7 +2138,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.1';
+    const APP_VERSION = '3.2';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3176,7 +3176,12 @@
         </div>`;
     }
 
-    const openFolds = { days: false, prog: false };
+    const openFolds = {};
+    // Fold-ud-kort: overskrift + pil, indholdet vises når man trykker
+    function fold(key, title, body, extraCls = '') {
+      return `<details class="stat-card fold ${extraCls}" ${openFolds[key] ? 'open' : ''} ontoggle="openFolds['${key}']=this.open">
+        <summary><h3>${title}</h3><span class="fold-ico">▾</span></summary>${body}</details>`;
+    }
     function renderStats() {
       const w = weekStats();
       let verdict = 'Ny uge – første pas sætter tonen!';
@@ -3200,14 +3205,6 @@
       // Tidligere uger ud fra gemte pas
       const current = weekKey();
       const weeks = [...new Set(Object.values(state.sessions).map((s) => s.week))].filter((k) => k !== current).sort().reverse().slice(0, 8);
-      const histHtml = weeks.length ? `
-        <div class="stat-card">
-          <h3>Tidligere uger</h3>
-          ${weeks.map((k) => {
-            const ws = weekStats(k);
-            return `<div class="row"><span style="color:var(--muted)">${weekLabel(k)}</span><strong>${ws.sessions}/4 pas · ${ws.pct}%</strong></div>`;
-          }).join('')}
-        </div>` : '';
 
       // Progression siden start
       const progRows = Object.entries(EXERCISES).filter(([id]) => DAY_IDS.some((d) => DAYS[d].items.includes(id))).map(([id, ex]) => {
@@ -3221,13 +3218,11 @@
       const since = new Date(state.createdAt).toLocaleDateString('da-DK');
 
       // Installation
-      let install = '';
+      let installBody = '';
       if (!isStandalone()) {
-        let body;
-        if (deferredInstallPrompt) body = `<button class="ghost-btn" onclick="promptInstall()">Installer TMPL som app</button>`;
-        else if (isIOS()) body = `<p class="hint">I Safari: tryk <strong>Del</strong> → <strong>Føj til hjemmeskærm</strong>.</p>`;
-        else body = `<p class="hint">I Chrome: tryk <strong>⋮</strong> → <strong>Installer app</strong> (eller <strong>Føj til startskærm</strong>).</p>`;
-        install = `<div class="stat-card"><h3>Installer som app</h3>${body}</div>`;
+        if (deferredInstallPrompt) installBody = `<button class="ghost-btn" onclick="promptInstall()">Installer TMPL som app</button>`;
+        else if (isIOS()) installBody = `<p class="hint">I Safari: tryk <strong>Del</strong> → <strong>Føj til hjemmeskærm</strong>.</p>`;
+        else installBody = `<p class="hint">I Chrome: tryk <strong>⋮</strong> → <strong>Installer app</strong> (eller <strong>Føj til startskærm</strong>).</p>`;
       }
 
       return `
@@ -3242,35 +3237,33 @@
           <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugen gennemført · ${verdict}</p>
         </div>
 
-        <details class="stat-card fold" ${openFolds.days ? 'open' : ''} ontoggle="openFolds.days=this.open">
-          <summary><h3>Fordeling på dage</h3><span class="fold-ico">▾</span></summary>
-          ${dayRows}
-          <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>
-        </details>
-
         ${renderMuscleCard()}
         ${renderStrengthChart()}
 
-        ${histHtml}
+        ${fold('days', 'Fordeling på dage', `${dayRows}
+          <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>`)}
 
-        <details class="stat-card fold" ${openFolds.prog ? 'open' : ''} ontoggle="openFolds.prog=this.open">
-          <summary><h3>Progression</h3><span class="fold-ico">▾</span></summary>
-          <p class="hint" style="margin-bottom:4px;">Vægt nu og ændring siden ${since}</p>
-          ${progRows}
-        </details>
+        ${weeks.length ? fold('hist', 'Tidligere uger', weeks.map((k) => {
+          const ws = weekStats(k);
+          return `<div class="row"><span style="color:var(--muted)">${weekLabel(k)}</span><strong>${ws.sessions}/4 pas · ${ws.pct}%</strong></div>`;
+        }).join('')) : ''}
 
-        <div class="stat-card">
-          <h3>Backup</h3>
-          <p class="hint" style="margin-bottom:4px;">Træning og mad ligger på telefonen. Tag en backup en gang imellem – og brug den, hvis du skifter telefon.</p>
+        ${fold('prog', 'Progression', `<p class="hint" style="margin-bottom:4px;">Vægt nu og ændring siden ${since}</p>${progRows}`)}
+
+        ${fold('program', '🛠️ Program', `<p class="hint">Tilføj, fjern eller flyt øvelser – fx når du skifter program.</p>
+          <div class="btn-row">
+            <button class="ghost-btn" onclick="openProgramEditor('${DAY_IDS.includes(state.activeTab) ? state.activeTab : 'tue'}')">Rediger program</button>
+            <button class="ghost-btn" onclick="resetProgram()">Nulstil</button>
+          </div>`)}
+
+        ${fold('backup', 'Backup', `<p class="hint" style="margin-bottom:4px;">Træning og mad ligger på telefonen. Tag en backup en gang imellem – og brug den, hvis du skifter telefon.</p>
           <div class="btn-row">
             <button class="ghost-btn" onclick="exportBackup()">Eksportér</button>
             <button class="ghost-btn" onclick="document.getElementById('import-file').click()">Importér</button>
-          </div>
-        </div>
+          </div>`)}
 
-        ${renderProgramCard()}
-        ${renderThemeCard()}
-        ${install}
+        ${fold('theme', 'Udseende', renderThemeBody())}
+        ${installBody ? fold('install', 'Installer som app', installBody) : ''}
         <div class="version">TMPL v${APP_VERSION}</div>`;
     }
 
@@ -3283,11 +3276,13 @@
     }
     if (darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (state.theme === 'auto') applyTheme(); });
     function setTheme(t) { state.theme = t; saveState(false); render(); }
+    function renderThemeBody() {
+      const opts = [['auto', '🌓 Auto'], ['light', '☀️ Lys'], ['dark', '🌙 Mørk']];
+      return `<div class="theme-row">${opts.map(([id, label]) => `<button class="chip ${state.theme === id ? 'on' : ''}" onclick="setTheme('${id}')">${label}</button>`).join('')}</div>
+        <p class="hint" style="margin-top:8px">Auto følger telefonens mørke tilstand.</p>`;
+    }
     function renderThemeCard() {
-      const opts = [['auto', '◐ Auto'], ['light', '☀️ Lys'], ['dark', '🌙 Mørk']];
-      return `<div class="stat-card"><h3>Udseende</h3>
-        <div class="theme-row">${opts.map(([id, label]) => `<button class="chip ${state.theme === id ? 'on' : ''}" onclick="setTheme('${id}')">${label}</button>`).join('')}</div>
-        <p class="hint" style="margin-top:8px">Auto følger telefonens mørke tilstand.</p></div>`;
+      return typeof fold === 'function' ? fold('theme', 'Udseende', renderThemeBody()) : `<div class="stat-card"><h3>Udseende</h3>${renderThemeBody()}</div>`;
     }
 
     function render() {
