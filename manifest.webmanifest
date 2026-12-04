@@ -1,7 +1,7 @@
 {
-  "name": "TMPL – Træningslog",
+  "name": "TMPL – Træning og mad",
   "short_name": "TMPL",
-  "description": "Upper/Lower træningslog med synkroniserede vægte, sæt pr. uge og progression.",
+  "description": "Træningslog og kostdagbog i ét: log sæt og vægte, følg progression og muskler, scan stregkoder, tæl kalorier og makroer. Alt gemmes på din telefon.",
   "lang": "da",
   "id": "./",
   "start_url": "./",
@@ -11,8 +11,52 @@
   "background_color": "#d7fbf3",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ],
+  "dir": "ltr",
+  "screenshots": [
+    {
+      "src": "screenshot-traening.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Log sæt og vægte"
+    },
+    {
+      "src": "screenshot-status.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ugens status og muskelkort"
+    },
+    {
+      "src": "screenshot-mad.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Kalorier og makroer"
+    }
   ]
 }
