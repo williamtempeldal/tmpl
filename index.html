@@ -454,8 +454,8 @@
     .add-link { background: none; border: none; color: var(--food-4); font-weight: 900; font-size: 13px; padding: 8px 0 0; cursor: pointer; }
     .x { border: none; background: #eef2ff; color: #6d28d9; width: 26px; height: 26px; border-radius: 999px; font-size: 16px; font-weight: 900; cursor: pointer; line-height: 1; }
 
-    .glasses { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
-    .glass { width: 18px; height: 24px; border-radius: 3px 3px 6px 6px; border: 2px solid #bae6fd; background: #fff; }
+    .glasses { display: flex; flex-wrap: nowrap; gap: 4px; margin: 8px 0 4px; }
+    .glass { flex: 1 1 0; min-width: 0; height: 24px; border-radius: 3px 3px 6px 6px; border: 2px solid #bae6fd; background: #fff; }
     .glass.full, body.dark .glass.full { background: linear-gradient(180deg, #7dd3fc, #0284c7); border-color: #0284c7; }
     .water-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
     .water-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7dd3fc, #0284c7); transition: width 0.3s; }
@@ -810,6 +810,10 @@
     .w-sum b { display: block; font-size: 38px; font-weight: 900; font-style: italic; }
     .w-sum span { font-size: 14px; font-weight: 800; opacity: 0.9; }
     .w-share { margin-top: 22px; background: #fff; color: #db2777; border: none; border-radius: 99px; padding: 16px; font-size: 17px; font-weight: 900; font-family: inherit; }
+    #app-content.swipe-l { animation: swipeL 0.25s ease; }
+    #app-content.swipe-r { animation: swipeR 0.25s ease; }
+    @keyframes swipeL { from { opacity: 0.4; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+    @keyframes swipeR { from { opacity: 0.4; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
@@ -2212,7 +2216,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.5';
+    const APP_VERSION = '3.6';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3316,9 +3320,9 @@
           <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugen gennemført · ${verdict}</p>
         </div>
 
-        ${renderWrappedCard()}
         ${renderMuscleCard()}
         ${renderStrengthChart()}
+        ${renderWrappedCard()}
 
         ${fold('days', 'Fordeling på dage', `${dayRows}
           <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>`)}
@@ -3666,6 +3670,36 @@
       if (!y) return '';
       return `<button class="wrapped-card" onclick="openWrapped()"><span class="wc-kicker">Nyt</span><strong>🎁 Dit TMPL Wrapped ${y}</strong><span>Se dit år i træning og mad</span></button>`;
     }
+
+    // Swipe mellem Træning og Mad
+    (function setupSwipe() {
+      let sx = 0, sy = 0, st = 0, ok = false;
+      const blocked = (el) => !!(el && el.closest && el.closest('input, textarea, select, .chart, .sheet-backdrop.open, .scanner, #wrapped, .no-swipe'));
+      const scrollsX = (el) => {
+        for (let n = el; n && n !== document.body; n = n.parentElement) {
+          if (n.scrollWidth > n.clientWidth + 4) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+        }
+        return false;
+      };
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { ok = false; return; }
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY; st = Date.now();
+        ok = !blocked(e.target) && !scrollsX(e.target) && !document.querySelector('.sheet-backdrop.open, .scanner.open, #wrapped.open');
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!ok) return;
+        ok = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+        const target = dx < 0 ? 'food' : 'train';
+        if (state.section === target) return;
+        const c = document.getElementById('app-content');
+        selectSection(target);
+        if (c) { c.classList.remove('swipe-l', 'swipe-r'); void c.offsetWidth; c.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r'); }
+      }, { passive: true });
+    })();
 
     // Åbn altid på dagens træningsdag (eller den næste) og på Dagbog i Mad
     function nextTrainingDay() {
