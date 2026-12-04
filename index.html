@@ -707,6 +707,24 @@
     .torch-big span { font-size: 22px; }
     .torch-big.on { background: #fde047; color: #111; box-shadow: 0 0 22px rgba(253, 224, 71, 0.7); }
     .sec-btn.food:not(.active) .sec-ico { fill: var(--food-4); }
+    /* Muskelkort */
+    .body-map { width: 100%; max-width: 360px; display: block; margin: 6px auto 0; }
+    .mz { stroke: var(--surface); stroke-width: 1.5; transition: fill 0.3s; }
+    .mz-base { fill: #e2efec; }
+    .mz.l0 { fill: #d6e6e2; }
+    .mz.l1 { fill: #fecdd3; }
+    .mz.l2 { fill: #fda4af; }
+    .mz.l3 { fill: #fb7185; }
+    .mz.l4 { fill: #e11d48; filter: drop-shadow(0 0 4px rgba(225, 29, 72, 0.55)); }
+    .mz-line { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; fill: none; }
+    .mz-label { font-size: 11px; font-weight: 800; fill: var(--muted); }
+    body.dark .mz-base { fill: #1d2f2c; }
+    body.dark .mz.l0 { fill: #243b37; }
+    .mz-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+    .mz-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .mz-legend i.l0 { background: #d6e6e2; } .mz-legend i.l1 { background: #fecdd3; } .mz-legend i.l3 { background: #fb7185; } .mz-legend i.l4 { background: #e11d48; }
+    body.dark .mz-legend i.l0 { background: #243b37; }
+    .mz-miss { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--lower-soft); font-size: 13px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -2112,7 +2130,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.9';
+    const APP_VERSION = '3.0';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2144,18 +2162,19 @@
       // Unikke Lower-øvelser
       rainbow:      { name: 'Rainbow',                       target: '3*8',  sets: 3, startWeight: '30 kg',   startReps: '8-6-2' },
       lunges:       { name: 'Lunges',                        target: '3*8',  sets: 3, startWeight: '28 kg',   startReps: '8-8-6' },
-      landmine:     { name: 'Landmine Rainbow',              target: '3*10', sets: 3, startWeight: '25 kg',   startReps: '10-10-10' }
+      landmine:     { name: 'Landmine Rainbow',              target: '3*10', sets: 3, startWeight: '25 kg',   startReps: '10-10-10' },
+      calf_raise:   { name: 'Calf raises (lægge)',           target: '3*12', sets: 3, startWeight: '60 kg',   startReps: '' }
     };
 
     const DEFAULT_DAYS = {
       tue: { short: 'Tirsdag', title: 'Upper 1 – Tirsdag', type: 'upper', partner: 'Fredag',
              items: ['bench', 'pullups', 'shoulder', 'dips', 'row', 'lateral', 'pushdown', 'overhead_tue'] },
       thu: { short: 'Torsdag', title: 'Lower 2 – Torsdag', type: 'lower', partner: 'Søndag',
-             items: ['sprint', 'bss', 'leg_curl', 'leg_ext', 'landmine', 'bicep_curl', 'cable_bicep'] },
+             items: ['sprint', 'bss', 'leg_curl', 'leg_ext', 'calf_raise', 'landmine', 'bicep_curl', 'cable_bicep'] },
       fri: { short: 'Fredag', title: 'Upper 2 – Fredag', type: 'upper', partner: 'Tirsdag',
              items: ['bench', 'pullups', 'db_press', 'dips', 'row', 'lateral', 'pushdown', 'overhead_fri'] },
       sun: { short: 'Søndag', title: 'Lower 1 – Søndag', type: 'lower', partner: 'Torsdag',
-             items: ['sprint', 'bss', 'leg_ext', 'leg_curl', 'rainbow', 'lunges', 'bicep_curl', 'cable_bicep'] }
+             items: ['sprint', 'bss', 'leg_ext', 'leg_curl', 'calf_raise', 'rainbow', 'lunges', 'bicep_curl', 'cable_bicep'] }
     };
 
     // Det aktive program (kan redigeres i appen og gemmes i state.program)
@@ -2331,6 +2350,26 @@
     }
 
     let state = loadState();
+    (function migrate() {
+      state.migrations = state.migrations || {};
+      if (!state.migrations.calf) {
+        state.migrations.calf = true;
+        if (!state.program.exercises.calf_raise) {
+          state.program.exercises.calf_raise = clone(DEFAULT_EXERCISES.calf_raise);
+          ['thu', 'sun'].forEach((d) => {
+            const items = state.program.days[d].items;
+            if (items.includes('calf_raise')) return;
+            const at = items.indexOf('leg_curl');
+            const at2 = items.indexOf('leg_ext');
+            const pos = Math.max(at, at2);
+            items.splice(pos >= 0 ? pos + 1 : items.length, 0, 'calf_raise');
+          });
+          if (state.weights.calf_raise == null) state.weights.calf_raise = '60 kg';
+          if (state.startWeights.calf_raise == null) state.startWeights.calf_raise = '60 kg';
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+    })();
     applyProgram();
 
     function saveState(showIndicator = true) {
@@ -2910,6 +2949,12 @@
           <label>Mål-reps pr. sæt<input class="field" id="ef-reps" type="number" inputmode="numeric" value="${t ? t.reps : (ex ? '' : 8)}" placeholder="${ex && !t ? esc(ex.target) : ''}" /></label>
           ${ex ? '' : `<label class="span2">Startvægt<input class="field" id="ef-w" placeholder="fx 60 kg" /></label>`}
         </div>
+        <div class="list-title">Muskler den træner</div>
+        <div class="chips" id="ef-muscles">${Object.entries(MUSCLES).map(([k, n]) => {
+          const cur = id ? musclesFor(id).p : [];
+          return `<button type="button" class="chip ${cur.includes(k) ? 'on' : ''}" data-m="${k}" onclick="this.classList.toggle('on')">${n}</button>`;
+        }).join('')}</div>
+        <p class="hint" style="margin:-4px 2px 8px; font-size:11px">Lader du den stå tom, gætter appen ud fra navnet.</p>
         <label class="check"><input type="checkbox" id="ef-time" ${ex && ex.noProgress ? 'checked' : ''} /> Tidsbaseret (fx sprint/cardio) – ingen "klar til øgning"</label>
         <button class="food-btn" onclick="saveExerciseForm('${id || ''}')">${ex ? 'Gem øvelse' : `Opret og tilføj til ${DEFAULT_DAYS[editDay].short.toLowerCase()}`}</button>
         <button class="ghost-btn" onclick="openProgramEditor()">Tilbage</button>
@@ -2925,7 +2970,12 @@
       const sets = Math.max(1, Math.min(8, parseInt(document.getElementById('ef-sets').value, 10) || 3));
       const reps = parseInt(document.getElementById('ef-reps').value, 10);
       const timeBased = document.getElementById('ef-time').checked;
+      const chosen = [...document.querySelectorAll('#ef-muscles .chip.on')].map((b) => b.dataset.m);
+      const before = id ? (musclesFor(id).p || []).slice().sort().join() : '';
+      const changed = chosen.slice().sort().join() !== before;
+      const muscles = chosen.length && (changed || (id && EXERCISES[id].muscles)) ? { p: chosen, s: id && !changed ? (musclesFor(id).s || []) : [] } : null;
       if (id) {
+        if (muscles) state.program.exercises[id].muscles = muscles; else if (!chosen.length) delete state.program.exercises[id].muscles;
         const ex = state.program.exercises[id];
         ex.name = name;
         ex.sets = sets;
@@ -2935,7 +2985,7 @@
       } else {
         const newId = 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
         const w = (document.getElementById('ef-w').value || '').trim() || '0 kg';
-        state.program.exercises[newId] = { name, target: reps ? `${sets}*${reps}` : `${sets} sæt`, sets, startWeight: w, startReps: '', noProgress: timeBased };
+        state.program.exercises[newId] = { name, target: reps ? `${sets}*${reps}` : `${sets} sæt`, sets, startWeight: w, startReps: '', noProgress: timeBased, ...(muscles ? { muscles } : {}) };
         state.weights[newId] = w;
         state.startWeights[newId] = w;
         state.program.days[editDay].items.push(newId);
@@ -2971,6 +3021,151 @@
           <button class="ghost-btn" onclick="openProgramEditor('${DAY_IDS.includes(state.activeTab) ? state.activeTab : 'tue'}')">Rediger program</button>
           <button class="ghost-btn" onclick="resetProgram()">Nulstil</button>
         </div></div>`;
+    }
+
+    // ------------------------------------------------------------------
+    // Muskelkort: hvilke muskler er trænet i ugen
+    // ------------------------------------------------------------------
+    const MUSCLES = {
+      chest: 'Bryst', shoulders: 'Skuldre', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Underarme',
+      abs: 'Mave', obliques: 'Skrå mave', lats: 'Ryg (lats)', traps: 'Øvre ryg', lowerback: 'Lænd',
+      glutes: 'Baller', quads: 'Forlår', hamstrings: 'Baglår', calves: 'Lægge'
+    };
+    const EX_MUSCLES = {
+      bench: { p: ['chest'], s: ['triceps', 'shoulders'] },
+      pullups: { p: ['lats'], s: ['biceps', 'traps', 'forearms'] },
+      dips: { p: ['chest', 'triceps'], s: ['shoulders'] },
+      row: { p: ['lats', 'traps'], s: ['biceps', 'shoulders', 'lowerback'] },
+      lateral: { p: ['shoulders'], s: ['traps'] },
+      pushdown: { p: ['triceps'], s: [] },
+      shoulder: { p: ['shoulders'], s: ['triceps', 'traps'] },
+      overhead_tue: { p: ['triceps'], s: [] },
+      overhead_fri: { p: ['triceps'], s: [] },
+      db_press: { p: ['chest'], s: ['shoulders', 'triceps'] },
+      sprint: { p: [], s: ['quads', 'hamstrings', 'glutes', 'calves'] },
+      bss: { p: ['quads', 'glutes'], s: ['hamstrings'] },
+      leg_ext: { p: ['quads'], s: [] },
+      leg_curl: { p: ['hamstrings'], s: ['calves'] },
+      bicep_curl: { p: ['biceps'], s: ['forearms'] },
+      cable_bicep: { p: ['biceps'], s: ['forearms'] },
+      rainbow: { p: ['obliques'], s: ['abs', 'shoulders'] },
+      lunges: { p: ['quads', 'glutes'], s: ['hamstrings', 'calves'] },
+      landmine: { p: ['obliques'], s: ['abs', 'shoulders'] },
+      calf_raise: { p: ['calves'], s: [] }
+    };
+    // Gæt muskler ud fra navnet på egne øvelser
+    const MUSCLE_KEYWORDS = [
+      [/bænk|bench|bryst|chest|flye|fly|push.?up|armstræk/i, { p: ['chest'], s: ['triceps', 'shoulders'] }],
+      [/skulder|shoulder|military|ohp|overhead press|arnold/i, { p: ['shoulders'], s: ['triceps'] }],
+      [/lateral|side raise|sidehæv/i, { p: ['shoulders'], s: [] }],
+      [/face.?pull|rear delt|reverse fly/i, { p: ['shoulders', 'traps'], s: [] }],
+      [/triceps|pushdown|skull|kickback|dips/i, { p: ['triceps'], s: [] }],
+      [/biceps|bicep|curl(?!.*leg)|hammer/i, { p: ['biceps'], s: ['forearms'] }],
+      [/pull.?up|chin|lat ?pull|pulldown|træk/i, { p: ['lats'], s: ['biceps'] }],
+      [/row|roning/i, { p: ['lats', 'traps'], s: ['biceps'] }],
+      [/shrug/i, { p: ['traps'], s: [] }],
+      [/dødløft|deadlift|rdl|good morning|hyperext|back ext/i, { p: ['hamstrings', 'lowerback', 'glutes'], s: [] }],
+      [/squat|knæbøj|leg press|benpres|lunge|udfald|step.?up|split/i, { p: ['quads', 'glutes'], s: ['hamstrings'] }],
+      [/leg ext|benstræk/i, { p: ['quads'], s: [] }],
+      [/leg curl|hamstring|nordic/i, { p: ['hamstrings'], s: [] }],
+      [/hip thrust|glute|bridge|bækken/i, { p: ['glutes'], s: ['hamstrings'] }],
+      [/calf|læg/i, { p: ['calves'], s: [] }],
+      [/crunch|mave|abs|plank|leg raise|sit.?up|ab wheel/i, { p: ['abs'], s: [] }],
+      [/oblique|skrå|twist|rainbow|landmine|woodchop/i, { p: ['obliques'], s: ['abs'] }],
+      [/underarm|forearm|wrist|grip/i, { p: ['forearms'], s: [] }]
+    ];
+    function musclesFor(exId) {
+      const ex = EXERCISES[exId];
+      if (ex && ex.muscles && (ex.muscles.p || []).length) return ex.muscles;
+      if (EX_MUSCLES[exId]) return EX_MUSCLES[exId];
+      const name = ex ? ex.name : '';
+      for (const [re, m] of MUSCLE_KEYWORDS) if (re.test(name)) return m;
+      return { p: [], s: [] };
+    }
+
+    // Effektive sæt pr. muskel i ugen (primær muskel = 1 pr. sæt, sekundær = ½)
+    function weekMuscleSets(week = weekKey()) {
+      const out = {};
+      Object.keys(MUSCLES).forEach((m) => { out[m] = 0; });
+      Object.values(state.sessions).filter((s) => s.week === week).forEach((s) => {
+        Object.entries(s.entries).forEach(([exId, entry]) => {
+          if (!EXERCISES[exId]) return;
+          const sets = entrySets(exId, entry);
+          if (!sets) return;
+          const m = musclesFor(exId);
+          (m.p || []).forEach((k) => { out[k] += sets; });
+          (m.s || []).forEach((k) => { out[k] += sets * 0.5; });
+        });
+      });
+      return out;
+    }
+
+    const MUSCLE_TARGET = 6; // fuldt "lyst op" ved ca. 6 effektive sæt om ugen
+    function muscleLevel(v) { return v <= 0 ? 0 : v < 2 ? 1 : v < 4 ? 2 : v < MUSCLE_TARGET ? 3 : 4; }
+
+    function bodySvg(sets) {
+      const f = (m) => `class="mz l${muscleLevel(sets[m] || 0)}" data-m="${m}"`;
+      const front = `
+        <g transform="translate(0,0)">
+          <circle cx="70" cy="20" r="13" class="mz-base"/>
+          <rect x="63" y="32" width="14" height="10" rx="4" class="mz-base"/>
+          <ellipse cx="41" cy="58" rx="12" ry="11" ${f('shoulders')}/>
+          <ellipse cx="99" cy="58" rx="12" ry="11" ${f('shoulders')}/>
+          <path d="M52 48 Q60 44 69 47 L69 80 Q59 84 50 77 Q47 60 52 48 Z" ${f('chest')}/>
+          <path d="M88 48 Q80 44 71 47 L71 80 Q81 84 90 77 Q93 60 88 48 Z" ${f('chest')}/>
+          <ellipse cx="33" cy="89" rx="8" ry="17" ${f('biceps')}/>
+          <ellipse cx="107" cy="89" rx="8" ry="17" ${f('biceps')}/>
+          <ellipse cx="27" cy="127" rx="7" ry="19" ${f('forearms')}/>
+          <ellipse cx="113" cy="127" rx="7" ry="19" ${f('forearms')}/>
+          <rect x="59" y="85" width="22" height="50" rx="6" ${f('abs')}/>
+          <path d="M60 97 H80 M60 109 H80 M60 121 H80 M70 86 V134" class="mz-line"/>
+          <path d="M49 86 Q54 84 57 87 L57 132 Q51 128 48 118 Z" ${f('obliques')}/>
+          <path d="M91 86 Q86 84 83 87 L83 132 Q89 128 92 118 Z" ${f('obliques')}/>
+          <ellipse cx="57" cy="180" rx="12" ry="34" ${f('quads')}/>
+          <ellipse cx="83" cy="180" rx="12" ry="34" ${f('quads')}/>
+          <ellipse cx="57" cy="248" rx="8" ry="24" class="mz-base"/>
+          <ellipse cx="83" cy="248" rx="8" ry="24" class="mz-base"/>
+          <text x="70" y="292" text-anchor="middle" class="mz-label">Forfra</text>
+        </g>`;
+      const back = `
+        <g transform="translate(150,0)">
+          <circle cx="70" cy="20" r="13" class="mz-base"/>
+          <path d="M58 36 Q70 30 82 36 L96 52 Q70 60 44 52 Z" ${f('traps')}/>
+          <ellipse cx="41" cy="60" rx="12" ry="11" ${f('shoulders')}/>
+          <ellipse cx="99" cy="60" rx="12" ry="11" ${f('shoulders')}/>
+          <path d="M48 64 Q58 58 69 62 L69 112 Q58 112 52 100 Q46 84 48 64 Z" ${f('lats')}/>
+          <path d="M92 64 Q82 58 71 62 L71 112 Q82 112 88 100 Q94 84 92 64 Z" ${f('lats')}/>
+          <rect x="59" y="114" width="22" height="24" rx="6" ${f('lowerback')}/>
+          <ellipse cx="33" cy="91" rx="8" ry="17" ${f('triceps')}/>
+          <ellipse cx="107" cy="91" rx="8" ry="17" ${f('triceps')}/>
+          <ellipse cx="27" cy="128" rx="7" ry="19" ${f('forearms')}/>
+          <ellipse cx="113" cy="128" rx="7" ry="19" ${f('forearms')}/>
+          <ellipse cx="58" cy="156" rx="13" ry="14" ${f('glutes')}/>
+          <ellipse cx="82" cy="156" rx="13" ry="14" ${f('glutes')}/>
+          <ellipse cx="57" cy="197" rx="11" ry="26" ${f('hamstrings')}/>
+          <ellipse cx="83" cy="197" rx="11" ry="26" ${f('hamstrings')}/>
+          <ellipse cx="57" cy="248" rx="9" ry="22" ${f('calves')}/>
+          <ellipse cx="83" cy="248" rx="9" ry="22" ${f('calves')}/>
+          <text x="70" y="292" text-anchor="middle" class="mz-label">Bagfra</text>
+        </g>`;
+      return `<svg class="body-map" viewBox="0 0 290 300" role="img" aria-label="Muskelkort">${front}${back}</svg>`;
+    }
+
+    function renderMuscleCard() {
+      const sets = weekMuscleSets();
+      const entries = Object.entries(MUSCLES).map(([k, name]) => ({ k, name, v: sets[k] || 0 }));
+      const none = entries.filter((e) => e.v === 0);
+      const low = entries.filter((e) => e.v > 0 && e.v < 3).sort((a, b) => a.v - b.v);
+      const fmt = (v) => (Math.round(v * 2) / 2).toString().replace('.', ',');
+      return `
+        <div class="stat-card">
+          <h3>💪 Muskelkort – denne uge</h3>
+          ${bodySvg(sets)}
+          <div class="mz-legend"><span><i class="l0"></i>Ikke trænet</span><span><i class="l1"></i>Lidt</span><span><i class="l3"></i>Godt</span><span><i class="l4"></i>${MUSCLE_TARGET}+ sæt</span></div>
+          ${none.length ? `<div class="mz-miss"><strong>Ikke trænet endnu:</strong> ${none.map((e) => e.name).join(', ')}</div>` : `<p class="hint" style="margin-top:8px">Alle muskelgrupper er ramt i denne uge 🔥</p>`}
+          ${low.length ? `<p class="hint" style="margin-top:6px">Kun lidt: ${low.map((e) => `${e.name} (${fmt(e.v)} sæt)`).join(', ')}</p>` : ''}
+          <p class="hint micro-note">Tæller dine logførte sæt i ugen. Musklen, øvelsen primært træner, tæller 1 pr. sæt – hjælpemuskler tæller ½.</p>
+        </div>`;
     }
 
     function renderStats() {
@@ -3044,6 +3239,7 @@
           <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>
         </div>
 
+        ${renderMuscleCard()}
         ${renderStrengthChart()}
 
         ${histHtml}
