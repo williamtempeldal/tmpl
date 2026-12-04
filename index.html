@@ -2147,10 +2147,7 @@
           <button class="food-btn" onclick="saveGoals()">Gem mål</button>
         </div>
         ${renderThemeCard()}
-        <div class="stat-card">
-          <h3>Om madværdierne</h3>
-          <p class="hint">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.), også for vitaminer og mineraler. Vitaminmålene følger NNR 2023 for mænd. Du kan altid rette en vare, så den passer til pakken.</p>
-        </div>`;
+        ${fold('foodinfo', 'Om madværdierne', '<p class="hint" style="margin-top:10px">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.), også for vitaminer og mineraler. Vitaminmålene følger NNR 2023 for mænd. Du kan altid rette en vare, så den passer til pakken.</p>')}`;
     }
 
     function renderFood() {
@@ -2165,7 +2162,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.3';
+    const APP_VERSION = '3.4';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
