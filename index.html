@@ -894,6 +894,28 @@
     .home-mini .stat-card { cursor: pointer; margin-bottom: 12px; }
     .hmi-top { font-size: 18px; }
     .muted-s { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .ht-rec { font-size: 13px; font-weight: 800; opacity: 0.95; margin: -2px 0 8px; }
+    .hc-head { display: flex; justify-content: space-between; align-items: center; }
+    .hc-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .hc-num { font-size: 28px; font-weight: 900; font-style: italic; line-height: 1.15; }
+    .hc-line { width: 100%; height: 52px; margin: 6px 0 2px; display: block; }
+    .hc-spark { display: flex; align-items: flex-end; gap: 5px; height: 52px; margin-top: 10px; }
+    .hc-spark i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--lower-light), var(--lower)); }
+    .hc-spark i.now { background: linear-gradient(180deg, var(--food-2), var(--food-4)); }
+    .hc-dots { display: flex; gap: 4px; margin-top: 8px; }
+    .hc-dots > div { flex: 1; text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); }
+    .hc-dots b { display: block; width: 28px; height: 28px; margin: 4px auto 0; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+    .hc-dots b.t { background: linear-gradient(135deg, var(--upper), var(--lower)); border: none; }
+    .hc-dots b.f { background: var(--food-2); border: none; }
+    .hc-dots b.tf { background: conic-gradient(var(--upper) 0 50%, var(--food-2) 50% 100%); border: none; }
+    .hc-dots b.today { box-shadow: 0 0 0 3px var(--lower-soft), 0 0 0 5px var(--lower); }
+    .lg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+    .lg.t { background: linear-gradient(135deg, var(--upper), var(--lower)); } .lg.f { background: var(--food-2); }
+    .hc-insight { display: flex; gap: 12px; align-items: center; background: var(--food-soft) !important; cursor: pointer; }
+    .hc-insight .ins-ico { font-size: 28px; }
+    .hc-ins-txt { font-size: 15px; font-weight: 800; line-height: 1.35; margin-top: 2px; }
+    .up { color: var(--upper); font-weight: 900; } .down { color: var(--lower); font-weight: 900; }
+    .home-mini .hc-num + .muted-s { margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -2490,7 +2512,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.1';
+    const APP_VERSION = '4.2';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -4333,6 +4355,7 @@
         trainCard = `<div class="stat-card home-train" onclick="goTrain('${td.id}')">
           <div class="label">I dag · ${typeTxt}</div>
           <div class="ht-big">${st.finished ? 'Pas klaret 💪' : started ? `${st.exercisesDone} af ${exCount} øvelser` : `${exCount} øvelser · ${st.planned} sæt`}</div>
+          ${(() => { const nr = nearestRecord(td.id); if (!nr || st.finished) return ''; return `<div class="ht-rec">🎯 ${esc(EXERCISES[nr.exId].name)}: ${nr.gap < 0.5 ? `du matcher din rekord (${numTxt(nr.max, 1)} kg 1RM)` : `${numTxt(nr.gap, 1)} kg fra ny rekord`}</div>`; })()}
           ${started ? `<div class="ht-bar"><i style="width:${Math.min(100, st.pct)}%"></i></div>` : ''}
           <div class="ht-btn">${st.finished ? 'Se passet' : started ? '▶ Fortsæt træning' : '▶ Start træning'}</div>
         </div>`;
@@ -4380,7 +4403,127 @@
             <div class="muted-s" style="margin-top:6px"><b style="color:var(--text)">${w.sessions}/${DAY_IDS.length}</b> pas denne uge</div>
           </div>
         </div>
+        ${renderHomeMore()}
         ${renderWrappedCard()}`;
+    }
+    // ---------- Ekstra stats på "I dag" ----------
+    function nearestRecord(dayId) {
+      let best = null;
+      (DAYS[dayId].items || []).forEach((exId) => {
+        const ex = EXERCISES[exId]; if (!ex || ex.noProgress) return;
+        let max = 0, last = null, lastT = 0;
+        Object.values(state.sessions).forEach((s) => {
+          const e = s.entries && s.entries[exId]; if (!e || !s.startedAt || beforeReset(exId, s.startedAt)) return;
+          const est = e1rm(e.weight, e.reps); if (!est) return;
+          max = Math.max(max, est);
+          const t = new Date(s.startedAt).getTime(); if (t >= lastT) { lastT = t; last = est; }
+        });
+        if (!max || last == null) return;
+        const gap = max - last;
+        if (!best || gap < best.gap) best = { exId, max, gap };
+      });
+      return best;
+    }
+    function homeWeekDots() {
+      const names = ['MA', 'TI', 'ON', 'TO', 'FR', 'LØ', 'SØ'];
+      const mon = weekStartKey(weekKey());
+      const trainedDays = new Set(Object.values(state.sessions).filter((s) => s.startedAt && Object.values(s.entries || {}).some((e) => countSets(e.reps) > 0)).map((s) => dayKey(new Date(s.startedAt))));
+      return names.map((n, i) => {
+        const k = shiftDay(mon, i);
+        const t = trainedDays.has(k), f = hasLog(k);
+        const cls = t && f ? 'tf' : t ? 't' : f ? 'f' : '';
+        return `<div>${n}<b class="${cls} ${k === dayKey() ? 'today' : ''}"></b></div>`;
+      }).join('');
+    }
+    function homeInsight(A) {
+      const g = food.goals;
+      const list = [
+        { r: compareGroups(A, (x) => { const k = shiftDay(x.day, -1); if (!hasLog(k)) return null; return dayTotals(k).p >= g.protein * 0.9; }),
+          up: (d) => `Efter dage med ${r0(g.protein * 0.9)}+ g protein løfter du <span class="up">${pctTxt(d)}</span> mere`,
+          dn: (d) => `Efter dage med mindre protein løfter du <span class="up">${pctTxt(-d)}</span> mere` },
+        { r: compareGroups(A, (x) => { if (!hasLog(x.day)) return null; const t = x.start.getTime(); return food.log[x.day].entries.some((e) => { const at = new Date(e.at).getTime(); return at <= t && at >= t - 3 * 3600000; }); }),
+          up: (d) => `Når du har spist inden for 3 timer før, løfter du <span class="up">${pctTxt(d)}</span> mere`,
+          dn: (d) => `På tom mave løfter du <span class="up">${pctTxt(-d)}</span> mere end efter et måltid` },
+        { r: compareGroups(A, (x) => { const k = shiftDay(x.day, -1); if (!hasLog(k)) return null; return dayTotals(k).kcal >= g.kcal * 0.95; }),
+          up: (d) => `Når du ramte kaloriemålet dagen før, løfter du <span class="up">${pctTxt(d)}</span> mere`,
+          dn: (d) => `Efter dage under kaloriemålet løfter du <span class="up">${pctTxt(-d)}</span> mere` }
+      ].filter((x) => x.r.ok && Math.abs(x.r.diff) >= 1).sort((a, b) => Math.abs(b.r.diff) - Math.abs(a.r.diff));
+      if (!list.length) return { title: 'Dagens indsigt', text: 'Log mad og træning et par uger, så finder TMPL dine mønstre – fx om protein dagen før gør dig stærkere.' };
+      const x = list[0];
+      return { title: 'Dagens indsigt · Træning × Mad', text: x.r.diff > 0 ? x.up(x.r.diff) : x.dn(x.r.diff) };
+    }
+    function renderHomeMore() {
+      const A = analyzedSessions();
+      // Formkurve
+      const perfs = A.filter((x) => x.perf != null).slice(-8).map((x) => x.perf * 100);
+      let formCard = '';
+      if (perfs.length >= 2) {
+        const mn = Math.min(...perfs, 0), mx = Math.max(...perfs, 0.5), rng = mx - mn || 1;
+        const pts = perfs.map((v, i) => `${((i / (perfs.length - 1)) * 300).toFixed(1)},${(44 - ((v - mn) / rng) * 38).toFixed(1)}`);
+        const zero = (44 - ((0 - mn) / rng) * 38).toFixed(1);
+        const avg = mean(perfs.slice(-6));
+        formCard = `<div class="stat-card" onclick="selectSection('stats')"><div class="hc-head"><span class="hc-label">📈 Formkurve</span><b class="${avg >= 0 ? 'up' : 'down'}">${pctTxt(avg)}</b></div>
+          <svg class="hc-line" viewBox="-6 0 312 50" preserveAspectRatio="none"><line x1="0" x2="300" y1="${zero}" y2="${zero}" stroke="var(--border)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--upper)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><circle cx="${pts[pts.length - 1].split(',')[0]}" cy="${pts[pts.length - 1].split(',')[1]}" r="4.5" fill="var(--lower)"/></svg>
+          <div class="muted-s">Dine sidste pas ift. dit eget niveau</div></div>`;
+      }
+      const ins = homeInsight(A);
+      // Volumen
+      const wk = {};
+      A.forEach((x) => { wk[x.s.week] = (wk[x.s.week] || 0) + x.volume; });
+      const wkeys = Object.keys(wk).sort().slice(-8);
+      const vmax = Math.max(1, ...wkeys.map((k) => wk[k]));
+      const vavg = mean(wkeys.filter((k) => k !== weekKey()).map((k) => wk[k]));
+      const volCard = wkeys.length ? `<div class="stat-card" onclick="selectSection('stats')"><div class="hc-head"><span class="hc-label">🏋️ Volumen pr. uge</span><span class="muted-s">${numTxt(vavg / 1000, 1)} t snit</span></div>
+        <div class="hc-spark">${wkeys.map((k) => `<i class="${k === weekKey() ? 'now' : ''}" style="height:${Math.max(6, (wk[k] / vmax) * 100).toFixed(0)}%"></i>`).join('')}</div></div>` : '';
+      // Rekorder + kropsvægt
+      const since = shiftDay(dayKey(), -30);
+      const prs = A.filter((x) => x.day >= since).reduce((n, x) => n + x.prs.length, 0);
+      const bw = food.weights.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      let bwTxt = '<div class="muted-s">Log under Mad → Data</div>', bwNum = '–';
+      if (bw.length) {
+        bwNum = numTxt(bw[bw.length - 1].kg, 1);
+        const old = bw.filter((p) => p.date <= since).pop() || bw[0];
+        const ch = r1(bw[bw.length - 1].kg - old.kg);
+        bwTxt = `<div class="muted-s"><b class="${ch <= 0 ? 'up' : 'down'}">${ch > 0 ? '+' : ch < 0 ? '−' : '±'}${numTxt(Math.abs(ch), 1)}</b> på 30 dage</div>`;
+      }
+      // Relativ styrke (top 3)
+      let relCard = '';
+      if (bw.length) {
+        const kg = bw[bw.length - 1].kg, best = {};
+        A.forEach((x) => Object.entries(x.s.entries || {}).forEach(([id, e]) => {
+          const ex = EXERCISES[id]; if (!ex || ex.noProgress || beforeReset(id, x.s.startedAt)) return;
+          const est = e1rm(e.weight, e.reps); if (!est) return;
+          const b = best[id] || (best[id] = { first: est, max: est }); b.max = Math.max(b.max, est);
+        }));
+        const rows = Object.entries(best).sort((a, b) => b[1].max - a[1].max).slice(0, 3);
+        if (rows.length) relCard = `<div class="stat-card" onclick="selectSection('stats')"><div class="hc-label">⚖️ Relativ styrke</div>
+          ${rows.map(([id, b]) => { const ch = (b.max / b.first - 1) * 100; return `<div class="row"><span>${esc(EXERCISES[id].name)}</span><span><strong>${numTxt(b.max / kg, 2)}×</strong> <span class="${ch >= 0 ? 'up' : 'down'}">${pctTxt(ch, 0)}</span></span></div>`; }).join('')}</div>`;
+      }
+      // Kost 30 dage
+      const fk = Object.keys(food.log).filter((k) => k >= since && hasLog(k));
+      let foodCard = '';
+      if (fk.length) {
+        let streak = 0; for (let k = hasLog(dayKey()) ? dayKey() : shiftDay(dayKey(), -1); hasLog(k) && streak < 3650; k = shiftDay(k, -1)) streak++;
+        const cnt = {}; fk.forEach((k) => food.log[k].entries.forEach((e) => { const n = String(e.name || '').trim(); if (n) cnt[n] = (cnt[n] || 0) + 1; }));
+        const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+        foodCard = `<div class="stat-card" onclick="selectSection('food')"><div class="hc-label">🍽️ Kost · 30 dage</div>
+          <div class="row"><span>Logge-stime</span><strong>${streak} ${streak === 1 ? 'dag' : 'dage'} 🔥</strong></div>
+          <div class="row"><span>Snit protein</span><strong>${numTxt(mean(fk.map((k) => dayTotals(k).p)))} g</strong></div>
+          ${top ? `<div class="row"><span>Mest spist</span><strong>${esc(top[0])} ${top[1]}×</strong></div>` : ''}</div>`;
+      }
+      return `
+        <div class="stat-card"><div class="hc-label">Ugen</div><div class="hc-dots">${homeWeekDots()}</div>
+          <div class="muted-s" style="margin-top:8px"><span class="lg t"></span> træning · <span class="lg f"></span> mad logget</div></div>
+        ${formCard}
+        <div class="stat-card hc-insight" onclick="selectSection('stats')"><div class="ins-ico">💡</div><div><div class="hc-label" style="color:var(--food-4)">${ins.title}</div><div class="hc-ins-txt">${ins.text}</div></div></div>
+        ${volCard}
+        <div class="home-mini">
+          <div class="stat-card" onclick="selectSection('stats')"><div class="hc-label">🏆 Rekorder</div><div class="hc-num">${prs}</div><div class="muted-s">nye på 30 dage</div></div>
+          <div class="stat-card" onclick="state.section='food'; state.foodTab='body'; render(); window.scrollTo(0,0)"><div class="hc-label">⚖️ Vægt</div><div class="hc-num">${bwNum}</div>${bwTxt}</div>
+        </div>
+        ${renderMuscleCard()}
+        ${relCard}
+        ${foodCard}`;
     }
 
     // Swipe mellem Træning og Mad
