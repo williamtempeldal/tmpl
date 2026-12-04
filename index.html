@@ -2540,7 +2540,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.8';
+    const APP_VERSION = '4.9';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -4272,12 +4272,10 @@
       else items.push(`<div class="ins ${Math.abs(wr.diff) >= 1 ? (wr.diff > 0 ? 'ins-up' : 'ins-down') : ''}"><div class="ins-ico">📅</div><div><strong>Uger i overskud vs. underskud</strong>
         <span>${wr.diff >= 0 ? `I uger over kaloriemålet løfter du ${pctTxt(wr.diff)} mere end i uger under.` : `I uger under kaloriemålet løfter du ${pctTxt(-wr.diff)} mere – flot cut!`}</span>
         <small>${wr.a} mod ${wr.b} uger</small></div><div class="ins-num">${pctTxt(wr.diff)}</div></div>`);
-      return `<div class="stat-card">
-        <h3>🔗 Træning × Mad</h3>
-        <p class="hint" style="margin:-2px 0 10px">Sammenligner hvert pas med dit eget niveau på øvelserne (estimeret 1RM ift. de 3 forrige gange).</p>
+      return fold('insights', '🔗 Træning × Mad', `
+        <p class="hint" style="margin:8px 0 10px">Sammenligner hvert pas med dit eget niveau på øvelserne (estimeret 1RM ift. de 3 forrige gange).</p>
         ${items.join('')}
-        <p class="hint" style="margin-top:8px">Sammenhæng er ikke det samme som årsag – søvn, stress og form spiller også ind.</p>
-      </div>`;
+        <p class="hint" style="margin-top:8px">Sammenhæng er ikke det samme som årsag – søvn, stress og form spiller også ind.</p>`);
     }
     function weekStartKey(wk) {
       // "2026-W49" -> mandag i ugen
@@ -4314,9 +4312,9 @@
       const cur = weekKey();
       const bars = keys.map((k) => ({ y: r1(wk[k].v / 1000), label: 'U' + k.split('-W')[1], today: k === cur }));
       const avg = mean(keys.filter((k) => k !== cur).map((k) => wk[k].v));
-      return `<div class="stat-card"><h3>📈 Volumen pr. uge</h3>
-        <p class="hint" style="margin:-2px 0 6px">Tons løftet (vægt × reps) – snit ${numTxt(avg / 1000, 1)} t pr. uge</p>
-        ${barChart(bars, 0, '#f472b6')}</div>`;
+      return fold('volume', '📈 Volumen pr. uge', `
+        <p class="hint" style="margin:8px 0 6px">Tons løftet (vægt × reps) – snit ${numTxt(avg / 1000, 1)} t pr. uge</p>
+        ${barChart(bars, 0, '#f472b6')}`);
     }
 
     function renderRelative(A) {
@@ -4393,11 +4391,22 @@
       const prs = A.reduce((s, x) => s + x.prs.length, 0);
       const weeks = new Set(A.map((x) => x.s.week)).size;
       const recent = A.filter((x) => x.perf != null).slice(-6);
+      const fk = Object.keys(food.log).filter(hasLog);
+      const ft = fk.map(dayTotals);
+      const waterAll = Object.values(food.log).reduce((a, l) => a + (l.water || 0), 0);
+      const kcalAll = ft.reduce((a, t) => a + t.kcal, 0), protAll = ft.reduce((a, t) => a + t.p, 0);
+      const bwS = food.weights.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const bwCh = bwS.length >= 2 ? r1(bwS[bwS.length - 1].kg - bwS[0].kg) : null;
+      const wkeys = [...new Set(A.map((x) => x.s.week))].sort();
+      let streakW = 0; for (let i = wkeys.length - 1; i >= 0; i--) { if (weekStats(wkeys[i]).sessions >= DAY_IDS.length) streakW++; else if (wkeys[i] !== weekKey()) break; }
+      const perWeek = wkeys.length ? A.length / wkeys.length : 0;
+      let bestEst = 0, bestId = null;
+      A.forEach((x) => Object.entries(x.s.entries || {}).forEach(([id, e]) => { const ex = EXERCISES[id]; if (!ex || ex.noProgress || beforeReset(id, x.s.startedAt)) return; const v = e1rm(e.weight, e.reps); if (v && v > bestEst) { bestEst = v; bestId = id; } }));
       const form = recent.length >= 2 ? mean(recent.map((x) => x.perf)) * 100 : null;
       return `
         <h2 class="page-title">📊 Stats</h2>
         <div class="stat-card hero stats-hero">
-          <div class="label">Alt i alt</div>
+          <div class="label">Alt i alt · træning</div>
           <div class="tiles">
             <div><b>${numTxt(A.length)}</b><span>pas</span></div>
             <div><b>${numTxt(sets)}</b><span>sæt</span></div>
@@ -4405,7 +4414,20 @@
             <div><b>${numTxt(vol / 1000, 1)}</b><span>tons løftet</span></div>
             <div><b>${numTxt(prs)}</b><span>rekorder</span></div>
             <div><b>${numTxt(weeks)}</b><span>uger</span></div>
+            <div><b>${numTxt(perWeek, 1)}</b><span>pas pr. uge</span></div>
+            <div><b>${numTxt(streakW)}</b><span>fulde uger i træk</span></div>
+            <div><b>${bestEst ? numTxt(bestEst, 0) : '–'}</b><span>${bestId ? 'kg 1RM · ' + esc(EXERCISES[bestId].name.split(' ')[0]) : 'bedste 1RM'}</span></div>
           </div>
+          <div class="label" style="margin-top:14px">Mad</div>
+          <div class="tiles">
+            <div><b>${numTxt(fk.length)}</b><span>dage logget</span></div>
+            <div><b>${fk.length ? numTxt(kcalAll / fk.length) : '–'}</b><span>snit kcal</span></div>
+            <div><b>${fk.length ? numTxt(protAll / fk.length) : '–'}</b><span>snit protein (g)</span></div>
+            <div><b>${numTxt(kcalAll / 1000)}</b><span>tusind kcal i alt</span></div>
+            <div><b>${numTxt(protAll / 1000, 1)}</b><span>kg protein</span></div>
+            <div><b>${numTxt(waterAll / 1000)}</b><span>liter vand</span></div>
+          </div>
+          ${bwCh != null ? `<p style="margin:10px 0 0;font-size:14px;font-weight:800">Kropsvægt: ${numTxt(bwS[0].kg, 1)} → ${numTxt(bwS[bwS.length - 1].kg, 1)} kg (${bwCh > 0 ? '+' : ''}${numTxt(bwCh, 1)} kg)</p>` : ''}
           ${form != null ? `<p style="margin:10px 0 0;font-size:14px;font-weight:800">Formkurve: ${pctTxt(form)} ift. dit niveau de sidste ${recent.length} pas</p>` : ''}
         </div>
         ${renderInsights(A)}
