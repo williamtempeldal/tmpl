@@ -942,6 +942,7 @@
     .page-head .hh-date { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
     .page-head .hh-hi { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
     .tabs { padding-bottom: 14px !important; }
+    .settings-title { font-size: 20px; font-weight: 900; margin: 26px 2px 10px; }
   </style>
 </head>
 <body>
@@ -2524,7 +2525,6 @@
           <p class="hint" style="margin:0 0 4px">Skriv kalorier, så foreslås makroerne. Ret en makro, så følger kalorierne med.</p>
           <button class="food-btn" onclick="saveGoals()">Gem mål</button>
         </div>
-        ${renderThemeCard()}
         ${fold('foodinfo', 'Om madværdierne', '<p class="hint" style="margin-top:10px">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.), også for vitaminer og mineraler. Vitaminmålene følger NNR 2023 for mænd. Du kan altid rette en vare, så den passer til pakken.</p>')}`;
     }
 
@@ -2540,7 +2540,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.7';
+    const APP_VERSION = '4.8';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3670,10 +3670,6 @@
             <button class="ghost-btn" onclick="resetProgram()">Nulstil</button>
           </div>`)}
 
-        ${fold('backup', '💾 Backup', renderBackupBody())}
-
-        ${fold('theme', 'Udseende', renderThemeBody())}
-        ${installBody ? fold('install', 'Installer som app', installBody) : ''}
         <div class="version">TMPL v${APP_VERSION}</div>`;
     }
 
@@ -3781,6 +3777,19 @@
           ${Object.entries(SEASONS).map(([m, t]) => `<option value="${m}" ${String(state.season) === m ? 'selected' : ''}>${t.emoji} ${t.name}</option>`).join('')}
         </select>
         <p class="hint" style="margin-top:8px">Auto følger telefonens mørke tilstand. ${activeSeason() ? `Lige nu: ${activeSeason().emoji} ${activeSeason().name}.` : ''} Temaerne virker med både lys og mørk.</p>`;
+    }
+    function renderSettings() {
+      let installBody = '';
+      if (!isStandalone()) {
+        if (deferredInstallPrompt) installBody = `<button class="ghost-btn" onclick="promptInstall()">Installer TMPL som app</button>`;
+        else if (isIOS()) installBody = `<p class="hint">I Safari: tryk <strong>Del</strong> → <strong>Føj til hjemmeskærm</strong>.</p>`;
+        else installBody = `<p class="hint">I Chrome: tryk <strong>⋮</strong> → <strong>Installer app</strong> (eller <strong>Føj til startskærm</strong>).</p>`;
+      }
+      return `<h2 class="settings-title">⚙️ Indstillinger</h2>
+        ${fold('theme', 'Udseende', renderThemeBody())}
+        ${fold('backup', '💾 Backup og import', renderBackupBody())}
+        ${installBody ? fold('install', 'Installer som app', installBody) : ''}
+        <div class="version">TMPL v${APP_VERSION}</div>`;
     }
     function renderThemeCard() {
       return typeof fold === 'function' ? fold('theme', 'Udseende', renderThemeBody()) : `<div class="stat-card"><h3>Udseende</h3>${renderThemeBody()}</div>`;
@@ -4404,7 +4413,8 @@
         ${renderRecords(A)}
         ${renderRelative(A)}
         ${renderHabits(A)}
-        ${renderFoodStats()}`;
+        ${renderFoodStats()}
+        ${renderSettings()}`;
     }
 
     // ------------------------------------------------------------------
