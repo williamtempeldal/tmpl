@@ -1458,7 +1458,16 @@
       if (known) { openFoodSheet(known.id); return; }
       openSheet(`<h3>Slår stregkode op…</h3><p class="hint">${esc(code)}</p>`);
       try {
-        const data = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,product_name_da,brands,nutriments,serving_quantity`).then((r) => r.json());
+        // Prøv også varianter (UPC-A ⇄ EAN-13 med/uden foranstillet 0)
+        const variants = [code];
+        if (code.length === 12) variants.push('0' + code);
+        if (code.length === 13 && code.startsWith('0')) variants.push(code.slice(1));
+        if (code.length === 8) variants.push('00000' + code);
+        let data = null;
+        for (const v of variants) {
+          data = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(v)}.json?fields=code,product_name,product_name_da,brands,nutriments,serving_quantity`).then((r) => r.json());
+          if (data.status === 1 && data.product) break;
+        }
         if (data.status === 1 && data.product) {
           const parsed = parseOff(data.product, code);
           if (parsed.name && parsed.complete) { openFoodSheet(saveOff(parsed)); return; }
@@ -1522,21 +1531,42 @@
           scanTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
         }
         if (caps.torch) document.getElementById('torch-btn').style.display = 'flex';
+        // Lidt zoom, så man kan holde telefonen længere væk og stadig have skarpt fokus
+        if (caps.zoom && caps.zoom.max >= 1.5) {
+          const z = Math.max(caps.zoom.min || 1, Math.min(caps.zoom.max, 2));
+          scanTrack.applyConstraints({ advanced: [{ zoom: z }] }).catch(() => {});
+        }
 
         scanning = true;
+        // Udsnit af midten forstørret – hjælper på små eller buede stregkoder (fx dåser)
+        const crop = document.createElement('canvas');
+        const cctx = crop.getContext('2d', { willReadFrequently: true });
+        let tick = 0, lastCode = '', hits = 0;
+        const found = (code) => {
+          closeScanner();
+          if (navigator.vibrate) navigator.vibrate(60);
+          lookupBarcode(code);
+        };
         const loop = async () => {
           if (!scanning) return;
           try {
-            const codes = await detector.detect(video);
+            let codes = await detector.detect(video);
+            if (!codes.length && video.videoWidth && (tick++ % 2 === 1)) {
+              const vw = video.videoWidth, vh = video.videoHeight;
+              const cw = vw * 0.7, ch = vh * 0.45;
+              crop.width = Math.round(cw * 1.6); crop.height = Math.round(ch * 1.6);
+              cctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, crop.width, crop.height);
+              codes = await detector.detect(crop);
+            }
             if (codes.length) {
               const code = codes[0].rawValue;
-              closeScanner();
-              if (navigator.vibrate) navigator.vibrate(60);
-              lookupBarcode(code);
-              return;
+              // Kræv samme kode to gange i træk, så fejl-aflæsninger undgås
+              hits = code === lastCode ? hits + 1 : 1;
+              lastCode = code;
+              if (hits >= 2) { found(code); return; }
             }
           } catch (e) {}
-          setTimeout(loop, 150);
+          setTimeout(loop, 120);
         };
         loop();
       } catch (e) {
@@ -2216,7 +2246,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.6';
+    const APP_VERSION = '3.7';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
