@@ -580,6 +580,67 @@
     .quick-btn span { font-weight: 700; font-size: 12px; color: var(--muted); }
     label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 6px 2px; }
     label.check input { width: 20px; height: 20px; accent-color: var(--food-4); }
+    /* ---------- Vitaminer & mineraler ---------- */
+    .micro .slot-head span { color: var(--muted); }
+    .miss { background: var(--food-soft); border-radius: 14px; padding: 10px 12px; margin: 8px 0 6px; }
+    body:not(.food-mode) .miss { background: var(--lower-soft); }
+    .miss-title { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 4px; }
+    .miss-row { padding: 5px 0; border-bottom: 1px solid rgba(124, 58, 237, 0.12); }
+    .miss-row:last-child { border-bottom: none; }
+    .miss-row span { float: right; font-weight: 900; color: #e11d48; }
+    .miss-row .hint { font-size: 12px; }
+    .micro-row { margin: 8px 0; }
+    .mb-ok { background: linear-gradient(90deg, #5eead4, #0d9488); }
+    .mb-mid { background: linear-gradient(90deg, #fde68a, #eab308); }
+    .mb-low { background: linear-gradient(90deg, #fda4af, #e11d48); }
+    .micro-note { font-size: 11px; margin-top: 8px; }
+
+    /* ---------- Tema-vælger ---------- */
+    .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .theme-row .chip { text-align: center; padding: 10px 6px; font-size: 13px; }
+
+    /* ================== MØRK TILSTAND ================== */
+    body.dark {
+      --bg: #071312; --bg-2: #0c1c1a; --surface: #102120; --surface-2: #142a28; --border: #20403b;
+      --text: #e6fbf6; --muted: #8db8b0; --upper-soft: #0f3a35; --lower-soft: #3b1229; --gold-soft: #3a2e0c;
+      --food-soft: #211a43; --food-ink: #ddd6fe;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+      background: radial-gradient(circle at 50% -10%, rgba(219, 39, 119, 0.22) 0, rgba(219, 39, 119, 0) 45%), var(--bg);
+      color-scheme: dark;
+    }
+    body.dark.food-mode { --border: #2c2656; background: radial-gradient(circle at 50% -10%, rgba(124, 58, 237, 0.30) 0, rgba(124, 58, 237, 0) 45%), #0b0a1c; }
+    body.dark.food-mode { --surface: #15132b; --surface-2: #1b1836; }
+    body.dark .topbar { background: rgba(7, 19, 18, 0.86); }
+    body.dark.food-mode .topbar { background: rgba(11, 10, 28, 0.86); }
+    body.dark .warning { background: #3b0d18; color: #fecdd3; }
+    body.dark .exercise-card.done.upper { background: linear-gradient(180deg, var(--upper-soft), var(--surface) 70%); }
+    body.dark .exercise-card.done.lower { background: linear-gradient(180deg, var(--lower-soft), var(--surface) 70%); }
+    body.dark .weight-input:focus, body.dark .reps-input:focus { background: var(--surface); }
+    body.dark .reps-input::placeholder { color: #4f7d76; }
+    body.dark .row { border-bottom-color: var(--border); }
+    body.dark .badge.sets { color: #99f6e4; }
+    body.dark .badge.ready { color: #fcd34d; }
+    body.dark .finish-btn.finished { background: var(--surface); }
+    body.dark .slot-card, body.dark .result, body.dark .sheet, body.dark .chip, body.dark .date-nav button, body.dark .star { background: var(--surface); }
+    body.dark.food-mode .stat-card, body.dark.food-mode .slot-card, body.dark.food-mode .result, body.dark.food-mode .chip,
+    body.dark.food-mode .date-nav button, body.dark.food-mode .star, body.dark.food-mode .tab-btn { border-color: var(--border); }
+    body.dark.food-mode .field, body.dark.food-mode .ghost-btn, body.dark.food-mode .chart-empty { background: var(--surface-2); border-color: var(--border); }
+    body.dark.food-mode .row { border-bottom-color: var(--border); }
+    body.dark .entry, body.dark .ing-row { border-bottom-color: var(--border); }
+    body.dark .x, body.dark .macro-bar, body.dark .split-bar { background: var(--surface-2); }
+    body.dark .x { color: #c4b5fd; }
+    body.dark .glass { background: var(--surface-2); border-color: #1f5f57; }
+    body.dark .sheet-grip { background: var(--border); }
+    body.dark .calc > div { background: var(--food-soft); }
+    body.dark .calc span { color: #c4b5fd; }
+    body.dark .quick-btn { background: var(--food-soft); }
+    body.dark .saved { background: rgba(16, 33, 32, 0.92); }
+    body.dark .chart line { stroke: #1f3f3a; }
+    body.dark .chart circle { fill: var(--surface); }
+    body.dark .brand-sub, body.dark .version { color: var(--muted); }
+    body.dark .sheet-backdrop { background: rgba(0, 0, 0, 0.6); }
+    body.dark .miss-row { border-bottom-color: rgba(196, 181, 253, 0.15); }
+    body.dark .miss-row span { color: #fb7185; }
   </style>
 </head>
 <body>
@@ -657,6 +718,182 @@
       const id = 'b_' + i;
       BASE[id] = { id, name, brand: '', per100: { kcal, p, c, f }, servingG: s, source: 'base' };
     });
+
+    // ==================================================================
+    // VITAMINER & MINERALER
+    // Mål: NNR 2023 (nordiske næringsanbefalinger), mænd 25–50 år. Fiber: NNR 2023 (min. 35 g for mænd).
+    // ==================================================================
+    const NUTRIENTS = [
+      { k: 'fib', name: 'Fiber', unit: 'g', target: 35, src: 'rugbrød, havregryn, grøntsager, bælgfrugter' },
+      { k: 'd',   name: 'Vitamin D', unit: 'µg', target: 10, src: 'laks, æg, tun' },
+      { k: 'c',   name: 'Vitamin C', unit: 'mg', target: 110, src: 'peberfrugt, broccoli, appelsin, jordbær' },
+      { k: 'a',   name: 'Vitamin A', unit: 'µg', target: 800, src: 'gulerod, søde kartofler, spinat, ost' },
+      { k: 'b12', name: 'Vitamin B12', unit: 'µg', target: 4, src: 'oksekød, laks, skyr, mælk, æg' },
+      { k: 'fol', name: 'Folat', unit: 'µg', target: 330, src: 'spinat, broccoli, kikærter, avocado' },
+      { k: 'ca',  name: 'Calcium', unit: 'mg', target: 950, src: 'mælk, skyr, ost' },
+      { k: 'fe',  name: 'Jern', unit: 'mg', target: 9, src: 'oksekød, rugbrød, havregryn, kikærter' },
+      { k: 'mg',  name: 'Magnesium', unit: 'mg', target: 350, src: 'havregryn, mandler, rugbrød, mørk chokolade' },
+      { k: 'zn',  name: 'Zink', unit: 'mg', target: 12.7, src: 'oksekød, havregryn, ost, rejer' },
+      { k: 'k',   name: 'Kalium', unit: 'mg', target: 3500, src: 'kartofler, banan, avocado, spinat' }
+    ];
+    const MKEYS = ['fib', 'a', 'd', 'c', 'b12', 'fol', 'ca', 'fe', 'mg', 'zn', 'k'];
+
+    // Cirka-værdier pr. 100 g: [fiber g, A µg, D µg, C mg, B12 µg, folat µg, Ca mg, Fe mg, Mg mg, Zn mg, K mg]
+    const MICRO = {
+      'Havregryn': [10,0,0,0,0,56,54,4.7,138,3.6,360], 'Letmælk 1,5%': [0,20,0.03,1,0.4,5,120,0.03,11,0.4,150],
+      'Skummetmælk': [0,1,0,1,0.4,5,122,0.03,11,0.4,156], 'Sødmælk': [0,35,0.05,1,0.4,5,115,0.03,10,0.4,140],
+      'Skyr naturel': [0,5,0,0,0.6,10,110,0.1,10,0.5,150], 'Græsk yoghurt 2%': [0,15,0,0,0.6,7,110,0.1,11,0.5,140],
+      'Græsk yoghurt 10%': [0,100,0.1,0,0.4,7,100,0.1,10,0.4,140], 'Kvark 0,3%': [0,3,0,0,0.6,10,90,0.1,10,0.5,140],
+      'Hytteost 4,5%': [0,30,0,0,0.4,10,80,0.1,8,0.4,100], 'Æg': [0,140,2,0,1.1,47,56,1.8,12,1.3,138],
+      'Æggehvide': [0,0,0,0,0.1,4,7,0.1,11,0,163], 'Kyllingebryst (rå)': [0,10,0.1,0,0.3,5,5,0.4,28,0.7,370],
+      'Kyllingebryst (stegt)': [0,10,0.1,0,0.3,4,15,0.5,29,1,343], 'Hakket oksekød 8-12%': [0,5,0.2,0,2.4,8,10,2.3,20,5,300],
+      'Hakket oksekød 3-7%': [0,3,0.1,0,2.5,8,9,2.4,22,5.2,320], 'Hakket svinekød 8-12%': [0,3,0.5,0,0.8,3,10,1,20,2.5,300],
+      'Oksesteak': [0,5,0.2,0,2,8,10,2.5,24,5,350], 'Svinemørbrad': [0,2,0.5,0,0.5,3,5,1,27,2,420],
+      'Laks': [0,40,8,0,3,25,10,0.3,29,0.4,360], 'Torsk': [0,10,1,1,1,15,15,0.4,30,0.4,400],
+      'Tun i vand (afdryppet)': [0,15,2,0,2.5,5,10,1.2,27,0.6,240], 'Rejer (kogte)': [0,5,0.1,0,1.2,10,60,0.5,35,1.3,180],
+      'Bacon (stegt)': [0,10,0.5,0,1,2,10,1.4,30,3.5,500], 'Skinke (pålæg)': [0,0,0.5,0,0.5,3,10,0.8,20,2,300],
+      'Kalkunbryst (pålæg)': [0,0,0.2,0,0.4,5,10,0.6,25,1.5,300], 'Leverpostej': [0,2500,0.6,0,15,60,30,6,15,3,200],
+      'Ost 45+': [0,300,0.3,0,1.5,20,800,0.3,30,4,90], 'Ost 30+': [0,200,0.2,0,1.6,20,900,0.3,33,4.5,100],
+      'Mozzarella': [0,180,0.4,0,2,7,500,0.3,20,3,80], 'Feta': [0,120,0.4,0,1.7,32,490,0.6,19,2.9,62],
+      'Ris (kogt)': [0.4,0,0,0,0,3,10,0.2,12,0.5,35], 'Ris (rå)': [1.3,0,0,0,0,8,28,0.8,35,1.1,115],
+      'Pasta (kogt)': [1.8,0,0,0,0,7,7,0.5,18,0.5,44], 'Pasta (tør)': [3,0,0,0,0,18,21,1.3,53,1.4,223],
+      'Nudler (kogte)': [1.2,0,0,0,0,6,6,0.5,12,0.4,30], 'Couscous (kogt)': [1.4,0,0,0,0,15,8,0.4,8,0.3,58],
+      'Quinoa (kogt)': [2.8,1,0,0,0,42,17,1.5,64,1.1,172], 'Kartofler (kogte)': [1.8,0,0,10,0,10,5,0.3,20,0.3,380],
+      'Søde kartofler': [3,700,0,2.4,0,11,30,0.6,25,0.3,337], 'Pommes frites': [3.5,0,0,5,0,30,15,0.8,30,0.5,580],
+      'Rugbrød': [8,0,0,0,0,30,30,2.5,70,1.8,300], 'Franskbrød/toast': [2.5,0,0,0,0,40,60,1.5,25,0.8,120],
+      'Fuldkornsbrød': [7,0,0,0,0,40,60,2.5,75,1.8,250], 'Pitabrød': [2,0,0,0,0,30,80,1.5,25,0.8,120],
+      'Tortilla (hvede)': [3,0,0,0,0,40,120,3,20,0.6,130], 'Knækbrød': [16,0,0,0,0,40,30,2.5,80,2.5,350],
+      'Riskiks': [3,0,0,0,0,20,10,1.5,130,2.8,290], 'Müsli': [8,0,0,0,0,40,50,3.5,100,2.5,400],
+      'Cornflakes': [3,0,0,0,0,20,5,8,15,0.3,100], 'Banan': [2.6,3,0,8.7,0,20,5,0.3,27,0.15,358],
+      'Æble': [2.4,3,0,4.6,0,3,6,0.1,5,0,107], 'Appelsin': [2.4,11,0,53,0,30,40,0.1,10,0.1,181],
+      'Blåbær': [2.4,3,0,9.7,0,6,6,0.3,6,0.2,77], 'Jordbær': [2,1,0,59,0,24,16,0.4,13,0.1,153],
+      'Frosne bær': [3,5,0,20,0,15,20,0.5,12,0.2,150], 'Avocado': [6.7,7,0,10,0,81,12,0.6,29,0.6,485],
+      'Broccoli': [2.6,31,0,89,0,63,47,0.7,21,0.4,316], 'Gulerod': [2.8,835,0,6,0,19,33,0.3,12,0.2,320],
+      'Agurk': [0.5,5,0,3,0,7,16,0.3,13,0.2,147], 'Tomat': [1.2,42,0,14,0,15,10,0.3,11,0.2,237],
+      'Spinat': [2.2,469,0,28,0,194,99,2.7,79,0.5,558], 'Salat': [1.2,25,0,3,0,29,18,0.4,7,0.2,141],
+      'Peberfrugt': [2,157,0,128,0,46,7,0.4,12,0.3,211], 'Løg': [1.7,0,0,7,0,19,23,0.2,10,0.2,146],
+      'Majs (dåse)': [2,10,0,5,0,40,3,0.4,20,0.5,180], 'Kikærter (dåse)': [6,1,0,1,0,100,45,2,40,1.3,170],
+      'Kidneybønner (dåse)': [6,0,0,1,0,80,35,1.8,40,0.9,300], 'Hummus': [6,1,0,0,0,80,38,2.4,71,1.8,228],
+      'Peanutbutter': [6,0,0,0,0,90,45,1.9,170,2.8,560], 'Mandler': [12.5,0,0,0,0,44,269,3.7,270,3.1,733],
+      'Valnødder': [6.7,1,0,1.3,0,98,98,2.9,158,3.1,441], 'Olivenolie': [0,0,0,0,0,0,1,0.6,0,0,1],
+      'Smør': [0,680,0.8,0,0.2,3,24,0,2,0.1,24], 'Mayonnaise': [0,30,0.2,0,0.2,5,10,0.3,1,0.2,20],
+      'Ketchup': [0.3,40,0,4,0,10,15,0.4,13,0.2,280], 'Honning': [0.2,0,0,0.5,0,2,6,0.4,2,0.2,52],
+      'Syltetøj': [1,0,0,5,0,5,15,0.3,5,0.1,80], 'Proteinpulver (whey)': [0,0,0,0,1,0,500,1,200,3,500],
+      'Proteinbar': [10,0,0,0,0,0,300,3,80,2,300], 'Mørk chokolade 70%': [11,2,0,0,0,10,73,12,228,3.3,715],
+      'Mælkechokolade': [3,50,0,0,0.7,10,190,2.4,63,2.3,370], 'Chips': [4.5,0,0,15,0,45,20,1.5,70,1,1200],
+      'Pizza (margherita)': [2,60,0.2,2,0.4,20,190,1.3,22,1.3,180], 'Burger (fastfood)': [1.5,20,0.1,1,1,30,60,2.2,20,2,220],
+      'Cola': [0,0,0,0,0,0,2,0,1,0,2], 'Cola zero': [0,0,0,0,0,0,2,0,1,0,2], 'Appelsinjuice': [0.2,10,0,50,0,30,10,0.2,11,0.05,200],
+      'Øl (pilsner)': [0,0,0,0,0,6,4,0,6,0,27], 'Kaffe (sort)': [0,0,0,0,0,2,2,0,3,0,49],
+      'Pizzasnegl': [2,60,0.1,2,0.2,20,120,1.2,20,1,150], 'Kanelsnegl': [2,100,0.3,0,0.2,15,40,1,15,0.5,100],
+      'Croissant': [2.6,200,0.2,0,0.2,40,37,1.2,16,0.6,118], 'Rundstykke (hvidt)': [2.5,0,0,0,0,40,60,1.5,25,0.8,120],
+      'Grovbolle': [6,0,0,0,0,40,50,2.2,60,1.5,220], 'Tebirkes': [3,150,0.2,0,0.1,25,40,1.3,40,0.8,120],
+      'Wienerbrød / spandauer': [2,150,0.2,1,0.2,20,40,1,15,0.5,100], 'Pølsehorn': [1.5,20,0.2,0,0.5,15,30,1.2,18,1,150],
+      'Muffin (chokolade)': [2,80,0.4,0,0.3,20,60,1.8,30,0.6,180], 'Donut': [1.5,20,0.2,0,0.1,20,50,1.2,18,0.5,100],
+      'Brownie': [2.5,100,0.3,0,0.2,15,30,2.2,50,0.9,180], 'Bagel': [2.3,0,0,0,0,80,20,3.5,25,0.8,100],
+      'Boller (hvede)': [2.5,0,0,0,0,40,60,1.5,25,0.8,120], 'Skagenrundstykke': [3,0,0,0,0,40,80,1.8,40,1,150],
+      'Toast (skinke & ost)': [1.8,100,0.3,0,0.6,20,200,1.3,20,1.5,180], 'Sandwich (kylling)': [2,50,0.1,4,0.2,25,70,1.2,22,0.8,220],
+      'Durum / shawarma': [1.5,30,0.1,4,0.8,25,40,1.5,20,1.8,250], 'Sushi (blandet)': [0.8,30,1,1,0.6,10,10,0.5,15,0.5,120],
+      'Pølse i brød (hotdog)': [1,10,0.3,0,0.8,15,40,1.3,15,1.5,180], 'Lasagne': [1.2,80,0.2,3,0.6,10,90,1,18,1.6,200],
+      'Kebab-pizza': [1.8,50,0.2,3,0.8,20,150,1.6,22,2,200], 'Pad thai': [1.5,40,0.3,4,0.3,15,30,1,20,0.8,180]
+    };
+    Object.values(BASE).forEach((f) => {
+      const arr = MICRO[f.name];
+      if (arr) { f.per100.micro = {}; MKEYS.forEach((k, i) => { f.per100.micro[k] = arr[i]; }); }
+    });
+
+    // Open Food Facts gemmer vitaminer/mineraler i gram pr. 100 g
+    function parseOffMicro(n) {
+      const map = { fib: ['fiber_100g', 1], a: ['vitamin-a_100g', 1e6], d: ['vitamin-d_100g', 1e6], c: ['vitamin-c_100g', 1e3],
+        b12: ['vitamin-b12_100g', 1e6], fol: ['vitamin-b9_100g', 1e6], ca: ['calcium_100g', 1e3], fe: ['iron_100g', 1e3],
+        mg: ['magnesium_100g', 1e3], zn: ['zinc_100g', 1e3], k: ['potassium_100g', 1e3] };
+      const out = {};
+      Object.entries(map).forEach(([k, [key, f]]) => {
+        let v = n[key];
+        if (k === 'fol' && v == null) v = n['folates_100g'];
+        if (v != null && !isNaN(+v)) out[k] = r1(+v * f);
+      });
+      return Object.keys(out).length ? out : null;
+    }
+
+    function microFor(fd, grams) {
+      const m = fd && fd.per100 && fd.per100.micro;
+      if (!m) return null;
+      const out = {};
+      Object.entries(m).forEach(([k, v]) => { out[k] = (v * grams) / 100; });
+      return out;
+    }
+
+    function mealMicro(meal, portions) {
+      const out = {};
+      let any = false;
+      const k = portions / (meal.portions || 1);
+      meal.items.forEach((it) => {
+        const mi = microFor(getFood(it.foodId), it.grams);
+        if (!mi) return;
+        any = true;
+        Object.entries(mi).forEach(([key, v]) => { out[key] = (out[key] || 0) + v * k; });
+      });
+      return any ? out : null;
+    }
+
+    // Mikronæringsstoffer for en dagbogslinje (beregnes ud fra madvaren/måltidet)
+    function entryMicro(e) {
+      if (e.type === 'food') {
+        const g = e.g || parseFloat(String(e.amount).replace(',', '.')) || 0;
+        return microFor(getFood(e.ref), g);
+      }
+      if (e.type === 'meal' && food.meals[e.ref]) {
+        const n = e.n || parseFloat(String(e.amount).replace(',', '.')) || 1;
+        return mealMicro(food.meals[e.ref], n);
+      }
+      return null;
+    }
+
+    function dayMicro(key) {
+      const totals = {}, kcalWith = {};
+      let kcal = 0;
+      dayLog(key).entries.forEach((e) => {
+        kcal += e.kcal;
+        const m = entryMicro(e);
+        if (!m) return;
+        Object.entries(m).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; kcalWith[k] = (kcalWith[k] || 0) + e.kcal; });
+      });
+      return { totals, coverage: (k) => (kcal ? (kcalWith[k] || 0) / kcal : 0), kcal };
+    }
+
+    let microOpen = false;
+    function renderMicroCard(key) {
+      const { totals, coverage, kcal } = dayMicro(key);
+      if (!kcal) return '';
+      const isPast = key < dayKey();
+      const final = isPast || new Date().getHours() >= 20;
+      const cov = Math.round(coverage('c') * 100);
+      const rows = NUTRIENTS.map((n) => {
+        const v = totals[n.k] || 0;
+        const pct = Math.round((v / n.target) * 100);
+        const cls = pct >= 100 ? 'ok' : pct >= 60 ? 'mid' : 'low';
+        return { ...n, v, pct, cls };
+      });
+      const missing = rows.filter((r) => r.pct < 70);
+      const fmt = (v) => v >= 100 ? r0(v) : r1(v);
+      return `
+        <div class="stat-card micro">
+          <div class="slot-head" onclick="microOpen=!microOpen; render()" style="cursor:pointer">
+            <h3>🧬 ${final ? 'Dagens evaluering' : 'Vitaminer & mineraler'}</h3>
+            <span>${rows.filter((r) => r.pct >= 100).length}/${rows.length} nået ${microOpen ? '▴' : '▾'}</span>
+          </div>
+          ${missing.length ? `<div class="miss">
+            <div class="miss-title">${final ? 'Du fik for lidt af' : 'Mangler stadig'}:</div>
+            ${missing.slice(0, microOpen ? 99 : 4).map((r) => `<div class="miss-row"><strong>${r.name}</strong> <span>${r.pct}%</span><div class="hint">Fx ${r.src}</div></div>`).join('')}
+          </div>` : `<p class="hint" style="margin:6px 0">Flot – alle vitaminer og mineraler er dækket i dag 💪</p>`}
+          ${microOpen ? rows.map((r) => `
+            <div class="micro-row">
+              <div class="macro-top"><span>${r.name}</span><strong>${fmt(r.v)}<small> / ${r.target} ${r.unit} · ${r.pct}%</small></strong></div>
+              <div class="macro-bar"><div class="mb-${r.cls}" style="width:${Math.min(100, r.pct)}%"></div></div>
+            </div>`).join('') : ''}
+          <p class="hint micro-note">${cov < 90 ? `Vitamindata dækker ${cov}% af dagens kalorier – hurtig-tilføj og mange scannede varer har ingen vitamindata, så tallene kan være for lave. ` : ''}Vejledende cirka-tal ift. NNR 2023 (mænd). ${microOpen ? '' : 'Tryk for alle tal.'}</p>
+        </div>`;
+    }
 
     // ---------- Lagring ----------
     function freshFood() {
@@ -846,7 +1083,7 @@
       const slot = document.getElementById('sh-slot').value;
       const m = macrosFor(fd, g);
       dayLog(foodDate, true).entries.push({
-        id: uid(), slot, type: 'food', ref: id, name: fd.name, amount: `${r1(g)} g`,
+        id: uid(), slot, type: 'food', ref: id, name: fd.name, amount: `${r1(g)} g`, g: r1(g),
         kcal: r1(m.kcal), p: r1(m.p), c: r1(m.c), f: r1(m.f), at: new Date().toISOString()
       });
       pushRecent(id);
@@ -867,7 +1104,9 @@
     }
 
     // ---------- Opret / rediger egen madvare ----------
+    let prefillMicro = null;
     function openFoodForm(id, barcode, prefill, note) {
+      prefillMicro = prefill && prefill.per100 && prefill.per100.micro ? prefill.per100.micro : null;
       const fd = id ? getFood(id) : (prefill || { name: '', brand: '', per100: { kcal: '', p: '', c: '', f: '' }, servingG: '' });
       openSheet(`
         <h3>${id ? 'Rediger madvare' : 'Opret madvare'}</h3>
@@ -899,7 +1138,7 @@
       const barcode = document.getElementById('ff-bar').value.trim();
       food.foods[newId] = {
         id: newId, name, brand: document.getElementById('ff-brand').value.trim(),
-        per100: { kcal: numVal('ff-kcal'), p: numVal('ff-p'), c: numVal('ff-c'), f: numVal('ff-f') },
+        per100: { kcal: numVal('ff-kcal'), p: numVal('ff-p'), c: numVal('ff-c'), f: numVal('ff-f'), micro: (food.foods[id] && food.foods[id].per100.micro) || (prefillMicro || undefined) },
         servingG: numVal('ff-serv') || null, barcode: barcode || null,
         source: (food.foods[id] && food.foods[id].source) || 'custom'
       };
@@ -990,7 +1229,7 @@
       return {
         name: (p.product_name_da || p.product_name || '').trim(),
         brand: String(p.brands || '').split(',')[0].trim(),
-        per100: { kcal: r1(+kcal || 0), p: r1(+n.proteins_100g || 0), c: r1(+n.carbohydrates_100g || 0), f: r1(+n.fat_100g || 0) },
+        per100: { kcal: r1(+kcal || 0), p: r1(+n.proteins_100g || 0), c: r1(+n.carbohydrates_100g || 0), f: r1(+n.fat_100g || 0), micro: parseOffMicro(n) || undefined },
         servingG: parseFloat(p.serving_quantity) || null,
         barcode: code || p.code || null,
         complete: kcal != null
@@ -1269,7 +1508,7 @@
       const m = mealPortionMacros(id, por);
       const slot = document.getElementById('ml-slot').value;
       dayLog(foodDate, true).entries.push({
-        id: uid(), slot, type: 'meal', ref: id, name: food.meals[id].name, amount: `${r1(por)} portion${por === 1 ? '' : 'er'}`,
+        id: uid(), slot, type: 'meal', ref: id, name: food.meals[id].name, amount: `${r1(por)} portion${por === 1 ? '' : 'er'}`, n: por,
         kcal: r1(m.kcal), p: r1(m.p), c: r1(m.c), f: r1(m.f), at: new Date().toISOString()
       });
       pushRecent('meal:' + id);
@@ -1594,6 +1833,7 @@
           ${macroBar('Kulhydrat', t.c, g.carbs, 'm-c')}
           ${macroBar('Fedt', t.f, g.fat, 'm-f')}
         </div>
+        ${renderMicroCard(key)}
         <div class="stat-card water">
           <div class="slot-head"><h3>💧 Vand</h3><span><strong>${(water / 1000).toFixed(2).replace('.', ',')}</strong> / ${(g.water / 1000).toFixed(1).replace('.', ',')} L</span></div>
           <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<span class="glass ${i < filled ? 'full' : ''}"></span>`).join('')}</div>
@@ -1685,9 +1925,10 @@
           <p class="hint" style="margin:0 0 4px">Skriv kalorier, så foreslås makroerne. Ret en makro, så følger kalorierne med.</p>
           <button class="food-btn" onclick="saveGoals()">Gem mål</button>
         </div>
+        ${renderThemeCard()}
         <div class="stat-card">
           <h3>Om madværdierne</h3>
-          <p class="hint">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.). Du kan altid rette en vare, så den passer til pakken.</p>
+          <p class="hint">Scannede varer hentes fra Open Food Facts (gratis, åben database). Standardvarerne er gennemsnitsværdier (ca.), også for vitaminer og mineraler. Vitaminmålene følger NNR 2023 for mænd. Du kan altid rette en vare, så den passer til pakken.</p>
         </div>`;
     }
 
@@ -1703,7 +1944,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.4';
+    const APP_VERSION = '2.5';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -1820,7 +2061,8 @@
         // sessions["2026-W49:tue"] = { week, dayId, startedAt, finished, finishedAt, entries: { exId: { reps, done, weight } } }
         sessions: {},
         section: 'train',
-        foodTab: 'today'
+        foodTab: 'today',
+        theme: 'auto'
       };
     }
 
@@ -1839,6 +2081,7 @@
       s.sessions = (saved.sessions && typeof saved.sessions === 'object') ? saved.sessions : {};
       if (!(DAY_IDS.includes(s.activeTab) || s.activeTab === 'stats')) s.activeTab = base.activeTab;
       if (!['train', 'food'].includes(s.section)) s.section = 'train';
+      if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
       if (!['today', 'add', 'meals', 'body', 'goals'].includes(s.foodTab)) s.foodTab = 'today';
       return s;
     }
@@ -2350,12 +2593,30 @@
           </div>
         </div>
 
+        ${renderThemeCard()}
         ${install}
         <div class="version">TMPL v${APP_VERSION}</div>`;
     }
 
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => state.theme === 'dark' || (state.theme === 'auto' && darkQuery.matches);
+    function applyTheme() {
+      document.body.classList.toggle('dark', isDark());
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark() ? (state.section === 'food' ? '#0b0a1c' : '#071312') : '#ffffff');
+    }
+    if (darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (state.theme === 'auto') applyTheme(); });
+    function setTheme(t) { state.theme = t; saveState(false); render(); }
+    function renderThemeCard() {
+      const opts = [['auto', '◐ Auto'], ['light', '☀️ Lys'], ['dark', '🌙 Mørk']];
+      return `<div class="stat-card"><h3>Udseende</h3>
+        <div class="theme-row">${opts.map(([id, label]) => `<button class="chip ${state.theme === id ? 'on' : ''}" onclick="setTheme('${id}')">${label}</button>`).join('')}</div>
+        <p class="hint" style="margin-top:8px">Auto følger telefonens mørke tilstand.</p></div>`;
+    }
+
     function render() {
       document.body.classList.toggle('food-mode', state.section === 'food');
+      applyTheme();
       renderTabs();
       updateHeader();
       document.getElementById('app-content').innerHTML =
