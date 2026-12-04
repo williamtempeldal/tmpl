@@ -2327,6 +2327,7 @@
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
+        <button class="food-btn add-food-big" onclick="selectFoodTab('add')">+ Tilføj mad <span>· lægges under ${slotName(defaultSlot()).toLowerCase()}</span></button>
         <div class="stat-card">
           ${macroBar('Protein', t.p, g.protein, 'm-p')}
           ${macroBar('Kulhydrat', t.c, g.carbs, 'm-c')}
@@ -2343,7 +2344,6 @@
             <button class="ghost-btn" onclick="addWater(500)">+ 500 ml</button>
           </div>
         </div>
-        <button class="food-btn add-food-big" onclick="selectFoodTab('add')">+ Tilføj mad <span>· lægges under ${slotName(defaultSlot()).toLowerCase()}</span></button>
         ${slots || `<p class="hint" style="text-align:center; margin:14px 0">Intet logget ${key === dayKey() ? 'i dag' : 'denne dag'} endnu.</p>`}`;
     }
 
@@ -2530,7 +2530,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.4';
+    const APP_VERSION = '4.5';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
