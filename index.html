@@ -1374,12 +1374,18 @@
         m = text.match(/(\d+(?:\.\d+)?)\s*kj/);
         if (m) out.kcal = Math.round(parseFloat(m[1]) / 4.184);
       }
+      // OCR læser tit "g" som "9" (fx "0,6g" -> "0,69"). Bruger de andre linjer "g", fjernes et 9-tal uden enhed.
+      const usesG = lines.filter((l) => /\d\s*g\b/.test(l)).length >= 2;
       const pick = (re, not) => {
         for (const l of lines) {
           if (!re.test(l) || (not && not.test(l))) continue;
           const after = l.replace(/^[^0-9<]*/, '');
-          const v = num(after);
-          if (v != null) return v;
+          const tok = after.match(/<?\s*(\d+(?:\.\d+)?)(\s*[a-zæøå%]*)/);
+          if (!tok) continue;
+          let str = tok[1];
+          if (usesG && !tok[2].trim() && /9$/.test(str) && str.length > 1) str = str.slice(0, -1).replace(/\.$/, '');
+          const v = parseFloat(str);
+          if (!isNaN(v)) return v;
         }
         return null;
       };
@@ -2355,7 +2361,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.8';
+    const APP_VERSION = '3.8.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
