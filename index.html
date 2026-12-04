@@ -641,6 +641,26 @@
     body.dark .sheet-backdrop { background: rgba(0, 0, 0, 0.6); }
     body.dark .miss-row { border-bottom-color: rgba(196, 181, 253, 0.15); }
     body.dark .miss-row span { color: #fb7185; }
+    /* Sætbokse */
+    .set-row { display: flex; align-items: flex-end; gap: 10px; margin-top: 4px; }
+    .set-label { font-size: 12px; font-weight: 800; color: var(--muted); width: 56px; flex: none; padding-bottom: 12px; line-height: 1.2; }
+    .set-boxes { display: flex; gap: 8px; flex: 1; }
+    .set-boxes .set-cell { flex: 1; min-width: 0; }
+    .set-cell { display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-weight: 800; color: var(--muted); text-align: center; }
+    .set-box { width: 100%; height: 50px; text-align: center; font-size: 22px; font-weight: 900; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
+    .set-box::placeholder { color: #a7cfc8; font-weight: 800; }
+    .set-box:focus { border-color: var(--sun-2); background: var(--surface); box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2); }
+    .upper .set-box:focus { border-color: var(--upper); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18); }
+    .set-hint { font-size: 10px; color: var(--muted); text-align: right; margin-top: 4px; }
+    body.dark .set-box::placeholder { color: #3f6b64; }
+
+    /* Automatisk måltid */
+    .slot-auto { font-size: 13px; color: var(--muted); font-weight: 700; padding: 10px 2px 2px; }
+    .slot-auto strong { color: var(--text); }
+    .slot-auto button { border: none; background: none; color: var(--food-4); font-weight: 900; font-size: 13px; cursor: pointer; padding: 0 0 0 6px; }
+    .add-food-big { margin: 4px 0 12px; }
+    .add-food-big span { font-weight: 700; font-size: 13px; opacity: 0.9; }
   </style>
 </head>
 <body>
@@ -964,9 +984,14 @@
       const t = new Date(y, m - 1, d).toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'short' });
       return t.charAt(0).toUpperCase() + t.slice(1);
     }
-    function defaultSlot() {
-      const h = new Date().getHours();
-      return h < 10 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack';
+    // Måltid ud fra klokken: 04–10:30 morgenmad, –14:30 frokost, –17 snack, –21 aftensmad, ellers snack
+    function defaultSlot(d = new Date()) {
+      const m = d.getHours() * 60 + d.getMinutes();
+      if (m >= 240 && m < 630) return 'breakfast';
+      if (m >= 630 && m < 870) return 'lunch';
+      if (m >= 870 && m < 1020) return 'snack';
+      if (m >= 1020 && m < 1260) return 'dinner';
+      return 'snack';
     }
     const slotName = (id) => (SLOTS.find((s) => s.id === id) || SLOTS[3]).name;
 
@@ -1032,10 +1057,16 @@
       if (ev.target.id === 'sheet-backdrop') closeSheet();
     }
 
-    const slotSelect = (id, current) => `
-      <select class="field" id="${id}">
-        ${SLOTS.map((s) => `<option value="${s.id}" ${s.id === current ? 'selected' : ''}>${s.name}</option>`).join('')}
+    // Måltidet vælges automatisk ud fra klokken – kan ændres med "Skift"
+    const slotSelect = (id) => {
+      const cur = defaultSlot();
+      return `
+      <div class="slot-auto">🕒 Lægges under <strong id="${id}-name">${slotName(cur)}</strong>
+        <button type="button" onclick="this.style.display='none'; document.getElementById('${id}').style.display='block'">Skift</button></div>
+      <select class="field" id="${id}" style="display:none" onchange="document.getElementById('${id}-name').textContent=this.options[this.selectedIndex].text">
+        ${SLOTS.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${s.name}</option>`).join('')}
       </select>`;
+    };
 
     // ---------- Tilføj madvare ----------
     function openFoodSheet(id) {
@@ -1053,7 +1084,7 @@
         </div>
         <div class="form-grid">
           <label>Mængde (g)<input class="field" id="sh-grams" type="number" inputmode="decimal" value="${grams}" oninput="updateFoodCalc('${id}')" /></label>
-          <label>Måltid${slotSelect('sh-slot', addSlot)}</label>
+          <div>${slotSelect('sh-slot')}</div>
         </div>
         ${fd.servingG ? `<div class="chips">${[0.5, 1, 2].map((m) => `<button class="chip" onclick="document.getElementById('sh-grams').value=${r1(fd.servingG * m)}; updateFoodCalc('${id}')">${m === 1 ? '1 portion' : m + ' x'} (${r1(fd.servingG * m)} g)</button>`).join('')}</div>` : ''}
         <div class="calc" id="sh-calc"></div>
@@ -1411,7 +1442,7 @@
           <label>Kulhydrat (g)<input class="field" id="qa-c" type="number" inputmode="decimal" value="${v(qk && qk.c)}" oninput="qaMacroInput()" /></label>
           <label>Fedt (g)<input class="field" id="qa-f" type="number" inputmode="decimal" value="${v(qk && qk.f)}" oninput="qaMacroInput()" /></label>
           <label>Antal<input class="field" id="qa-n" type="number" inputmode="decimal" value="1" step="0.5" /></label>
-          <label class="span2">Måltid${slotSelect('qa-slot', addSlot)}</label>
+          <div class="span2">${slotSelect('qa-slot')}</div>
         </div>
         ${qk ? '' : `<label class="check"><input type="checkbox" id="qa-save" checked /> Gem som hurtigvalg til næste gang</label>`}
         <button class="food-btn" onclick="saveQuickAdd('${quickId || ''}')">Tilføj</button>
@@ -1483,7 +1514,7 @@
         </div>
         <div class="form-grid">
           <label>Portioner<input class="field" id="ml-por" type="number" inputmode="decimal" value="1" step="0.5" oninput="updateMealCalc('${id}')" /></label>
-          <label>Måltid${slotSelect('ml-slot', addSlot)}</label>
+          <div>${slotSelect('ml-slot')}</div>
         </div>
         <div class="calc" id="ml-calc"></div>
         <button class="food-btn" onclick="addMealEntry('${id}')">Tilføj</button>
@@ -1802,6 +1833,7 @@
       const slots = SLOTS.map((s) => {
         const items = log.entries.filter((e) => e.slot === s.id);
         const kcal = items.reduce((a, e) => a + e.kcal, 0);
+        if (!items.length) return '';
         return `<div class="slot-card">
           <div class="slot-head"><h3>${s.name}</h3><span>${r0(kcal)} kcal</span></div>
           ${items.map((e) => `<div class="entry">
@@ -1809,7 +1841,6 @@
             <div class="e-sub">${esc(e.amount)} · P ${r0(e.p)} · K ${r0(e.c)} · F ${r0(e.f)}</div></div>
             <div class="e-right"><strong>${r0(e.kcal)}</strong><button class="x" onclick="deleteEntry('${key}','${e.id}')" aria-label="Slet">×</button></div>
           </div>`).join('')}
-          <button class="add-link" onclick="goAdd('${s.id}')">+ Tilføj til ${s.name.toLowerCase()}</button>
         </div>`;
       }).join('');
 
@@ -1843,7 +1874,8 @@
             <button class="ghost-btn" onclick="addWater(500)">+ 500 ml</button>
           </div>
         </div>
-        ${slots}`;
+        <button class="food-btn add-food-big" onclick="selectFoodTab('add')">+ Tilføj mad <span>· lægges under ${slotName(defaultSlot()).toLowerCase()}</span></button>
+        ${slots || `<p class="hint" style="text-align:center; margin:14px 0">Intet logget ${key === dayKey() ? 'i dag' : 'denne dag'} endnu.</p>`}`;
     }
 
     function goAdd(slot) {
@@ -1861,7 +1893,7 @@
           <button class="scan-btn alt" onclick="openFoodForm(null)"><span class="big-ico">✎</span>Opret madvare</button>
         </div>
         <button class="quick-btn" onclick="openQuickAdd()">⚡ Hurtig-tilføj <span>– kalorier & makroer uden stregkode</span></button>
-        <div class="chips">${SLOTS.map((s) => `<button class="chip ${s.id === addSlot ? 'on' : ''}" onclick="addSlot='${s.id}'; render()">${s.name}</button>`).join('')}</div>
+        <p class="hint" style="margin:2px 2px 10px">🕒 Det du tilføjer nu, lægges automatisk under <strong>${slotName(defaultSlot())}</strong>.</p>
         <input class="field search" id="food-q" placeholder="🔎 Søg madvare eller eget måltid…" value="${esc(foodQuery)}" oninput="onFoodSearch(this.value)" />
         <div id="food-results">${renderSearchResults(foodQuery)}</div>`;
     }
@@ -1944,7 +1976,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.5';
+    const APP_VERSION = '2.6';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2171,6 +2203,29 @@
 
     const isEntryDone = (exId, entry) => !!entry && (entry.done || countSets(entry.reps) > 0);
 
+    // Vægtning af sæt: sidste sæt tæller 20 %, de øvrige deler resten ligeligt (3 sæt = 40/40/20)
+    function setWeights(n) {
+      if (n <= 1) return [1];
+      const rest = 0.8 / (n - 1);
+      return Array.from({ length: n }, (_, i) => (i === n - 1 ? 0.2 : rest));
+    }
+
+    // 0–1: hvor meget af øvelsen der er gennemført (vægtet pr. sæt)
+    function entryScore(exId, entry) {
+      if (!entry) return 0;
+      const n = EXERCISES[exId].sets;
+      if (countSets(entry.reps) > 0) {
+        const w = setWeights(n);
+        const parts = String(entry.reps).split('/');
+        const partScore = parts.map((part) => {
+          const reps = part.split(/[-,\s]+/).map((x) => parseInt(x, 10));
+          return w.reduce((sum, wi, i) => sum + (reps[i] > 0 ? wi : 0), 0);
+        });
+        return partScore.reduce((a, b) => a + b, 0) / partScore.length;
+      }
+      return entry.done ? 1 : 0;
+    }
+
     function plannedSets(dayId) {
       return DAYS[dayId].items.reduce((sum, id) => sum + EXERCISES[id].sets, 0);
     }
@@ -2178,24 +2233,28 @@
     function sessionStats(dayId, week = weekKey()) {
       const s = state.sessions[sessionId(dayId, week)];
       const planned = plannedSets(dayId);
-      if (!s) return { done: 0, planned, exercisesDone: 0, trained: false, finished: false };
-      let done = 0, exercisesDone = 0;
+      const items = DAYS[dayId].items.length;
+      if (!s) return { done: 0, planned, exercisesDone: 0, trained: false, finished: false, score: 0, items, pct: 0 };
+      let done = 0, exercisesDone = 0, score = 0;
       DAYS[dayId].items.forEach((id) => {
         done += entrySets(id, s.entries[id]);
+        score += entryScore(id, s.entries[id]);
         if (isEntryDone(id, s.entries[id])) exercisesDone++;
       });
-      return { done, planned, exercisesDone, trained: s.finished || done > 0, finished: !!s.finished };
+      return { done, planned, exercisesDone, trained: s.finished || done > 0, finished: !!s.finished, score, items, pct: Math.round((score / items) * 100) };
     }
 
     function weekStats(week = weekKey()) {
-      let done = 0, planned = 0, sessions = 0;
+      let done = 0, planned = 0, sessions = 0, score = 0, items = 0;
       DAY_IDS.forEach((d) => {
         const st = sessionStats(d, week);
         done += st.done;
         planned += st.planned;
+        score += st.score;
+        items += st.items;
         if (st.trained) sessions++;
       });
-      return { done, planned, sessions, pct: planned ? Math.round((done / planned) * 100) : 0 };
+      return { done, planned, sessions, pct: items ? Math.round((score / items) * 100) : 0 };
     }
 
     // Seneste reps fra et tidligere pas (til "Sidst:"-hint)
@@ -2267,6 +2326,54 @@
       render();
     }
 
+    // Sætbokse: samler boksene til "8-8-6" (og "5-4-3/5-4-2" ved to øvelser i én) uden at genopbygge siden
+    function onSetInput(el, dayId, exId) {
+      const card = document.getElementById(`card-${exId}`);
+      const boxes = [...card.querySelectorAll('.set-box')];
+      const parts = [];
+      boxes.forEach((b) => {
+        const p = +b.dataset.part, i = +b.dataset.i;
+        (parts[p] = parts[p] || [])[i] = b.value.replace(/\D/g, '');
+      });
+      const anyVal = boxes.some((b) => b.value.trim() !== '');
+      const reps = anyVal ? parts.map((arr) => arr.map((v) => v || '0').join('-')).join('/') : '';
+      const s = getSession(dayId, true);
+      const entry = s.entries[exId] || (s.entries[exId] = {});
+      entry.reps = reps;
+      entry.weight = state.weights[exId];
+      entry.done = countSets(reps) > 0;
+      entry.at = new Date().toISOString();
+      if (countSets(reps) > 0) state.lastReps[exId] = reps;
+      saveState();
+      refreshDayUI(dayId, exId);
+    }
+
+    function setBoxKey(ev, el) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      const all = [...document.querySelectorAll('.set-box')];
+      const next = all[all.indexOf(el) + 1];
+      if (next) next.focus(); else el.blur();
+    }
+
+    // Opdaterer kun kortets top, banneret og afslut-knappen (så tastaturet bliver i boksene)
+    function refreshDayUI(dayId, exId) {
+      const card = document.getElementById(`card-${exId}`);
+      const session = getSession(dayId);
+      const entry = session && session.entries[exId];
+      if (card) {
+        card.classList.toggle('done', isEntryDone(exId, entry));
+        const top = card.querySelector('.ex-top');
+        if (top) top.innerHTML = cardTopHtml(dayId, exId);
+      }
+      const banner = document.getElementById('day-banner-inner');
+      if (banner) banner.innerHTML = bannerInnerHtml(dayId);
+      const fin = document.getElementById('finish-btn');
+      if (fin) fin.outerHTML = finishBtnHtml(dayId);
+      renderTabs();
+      updateHeader();
+    }
+
     function toggleDone(dayId, exId) {
       const s = getSession(dayId, true);
       const entry = s.entries[exId] || (s.entries[exId] = {});
@@ -2286,7 +2393,7 @@
       render();
       if (s.finished) {
         const st = sessionStats(dayId);
-        showToast(`${DAYS[dayId].short} gemt – ${st.done}/${st.planned} sæt 💪`);
+        showToast(`${DAYS[dayId].short} gemt – ${st.pct}% gennemført 💪`);
       }
     }
 
@@ -2438,37 +2545,87 @@
       }).join('');
     }
 
+    function cardTopHtml(dayId, exId) {
+      const day = DAYS[dayId], ex = EXERCISES[exId], theme = day.type;
+      const session = getSession(dayId);
+      const entry = session && session.entries[exId];
+      const done = isEntryDone(exId, entry);
+      const pct = Math.round(entryScore(exId, entry) * 100);
+      return `
+        <div>
+          <h3 class="ex-title">${esc(ex.name)}</h3>
+          <div class="ex-meta">
+            <span>Mål: <strong>${esc(ex.target)}</strong></span>
+            <span class="badge sets">${entrySets(exId, entry)}/${ex.sets} sæt${pct > 0 && pct < 100 ? ` · ${pct}%` : ''}</span>
+            ${ex.shared ? `<span class="badge shared">⇄ ${day.partner}</span>` : ''}
+            ${isReady(exId) ? `<span class="badge ready">🔥 Klar til øgning</span>` : ''}
+          </div>
+        </div>
+        <button class="check-btn ${theme} ${done ? 'checked' : ''}" onclick="toggleDone('${dayId}', '${exId}')">
+          ${done ? '✓ Udført' : '○ Afkryds'}
+        </button>`;
+    }
+
+    function bannerInnerHtml(dayId) {
+      const day = DAYS[dayId], st = sessionStats(dayId);
+      return `
+        <div class="banner-top">
+          <div>
+            <h2>${day.title}</h2>
+            <p>${st.pct}% gennemført · ${st.done}/${st.planned} sæt</p>
+          </div>
+          <span class="sync-tag">${day.type === 'upper' ? 'UPPER' : 'LOWER'}</span>
+        </div>
+        <div class="mini-bar"><div style="width:${st.pct}%"></div></div>`;
+    }
+
+    function finishBtnHtml(dayId) {
+      const st = sessionStats(dayId), theme = DAYS[dayId].type;
+      return `<button id="finish-btn" class="finish-btn ${theme} ${st.finished ? 'finished' : ''}" onclick="toggleFinish('${dayId}')">
+        ${st.finished ? '✓ Pas gemt – tryk for at genåbne' : `Afslut træning (${st.pct}%)`}</button>`;
+    }
+
+    // Sætbokse: én boks pr. sæt (to rækker ved fx "Pullups/lat pull")
+    function setBoxesHtml(dayId, exId) {
+      const ex = EXERCISES[exId];
+      const session = getSession(dayId);
+      const entry = session && session.entries[exId];
+      const cur = String((entry && entry.reps) || '').split('/');
+      const last = String(previousReps(exId, dayId) || '').split('/');
+      const nParts = String(ex.startReps || '').split('/').length;
+      const labels = nParts > 1 ? ex.name.split('/').map((x) => x.trim()) : [''];
+      const w = setWeights(ex.sets);
+      let html = '';
+      for (let p = 0; p < nParts; p++) {
+        const curArr = (cur[p] || '').split('-');
+        const lastArr = (last[p] || '').split('-');
+        html += `<div class="set-row">
+          <span class="set-label">${nParts > 1 ? esc(labels[p] || '') : 'Reps'}</span>
+          <div class="set-boxes">
+            ${Array.from({ length: ex.sets }, (_, i) => {
+              const v = curArr[i] && curArr[i] !== '0' ? curArr[i] : '';
+              const ph = lastArr[i] && lastArr[i] !== '0' ? lastArr[i] : '–';
+              return `<label class="set-cell"><span>Sæt ${i + 1}${p === 0 ? ` · ${Math.round(w[i] * 100)}%` : ''}</span>
+                <input class="set-box" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3"
+                  data-part="${p}" data-i="${i}" value="${esc(v)}" placeholder="${esc(ph)}"
+                  oninput="onSetInput(this, '${dayId}', '${exId}')" onkeydown="setBoxKey(event, this)" /></label>`;
+            }).join('')}
+          </div></div>`;
+      }
+      return html + `<div class="set-hint">Grå tal = sidste gang</div>`;
+    }
+
     function renderDay(dayId) {
       const day = DAYS[dayId];
       const theme = day.type;
       const session = getSession(dayId);
-      const st = sessionStats(dayId);
-      const pct = st.planned ? Math.round((st.done / st.planned) * 100) : 0;
 
       const cards = day.items.map((exId) => {
-        const ex = EXERCISES[exId];
         const entry = session && session.entries[exId];
         const done = isEntryDone(exId, entry);
-        const sets = entrySets(exId, entry);
-        const last = previousReps(exId, dayId);
-
         return `
           <div class="exercise-card ${theme} ${done ? 'done' : ''}" id="card-${exId}">
-            <div class="ex-top">
-              <div>
-                <h3 class="ex-title">${esc(ex.name)}</h3>
-                <div class="ex-meta">
-                  <span>Mål: <strong>${esc(ex.target)}</strong></span>
-                  <span class="badge sets">${sets}/${ex.sets} sæt</span>
-                  ${ex.shared ? `<span class="badge shared">⇄ ${day.partner}</span>` : ''}
-                  ${isReady(exId) ? `<span class="badge ready">🔥 Klar til øgning</span>` : ''}
-                </div>
-              </div>
-              <button class="check-btn ${theme} ${done ? 'checked' : ''}" onclick="toggleDone('${dayId}', '${exId}')">
-                ${done ? '✓ Udført' : '○ Afkryds'}
-              </button>
-            </div>
-
+            <div class="ex-top">${cardTopHtml(dayId, exId)}</div>
             <div class="weight-row">
               <button class="adj-btn" onclick="adjustWeight('${exId}', -2.5, '${dayId}')">-2.5</button>
               <button class="adj-btn" onclick="adjustWeight('${exId}', -1, '${dayId}')">-1</button>
@@ -2476,31 +2633,15 @@
               <button class="adj-btn plus ${theme}" onclick="adjustWeight('${exId}', 1, '${dayId}')">+1</button>
               <button class="adj-btn plus ${theme}" onclick="adjustWeight('${exId}', 2.5, '${dayId}')">+2.5</button>
             </div>
-
-            <div class="reps-row">
-              <span class="reps-label">Reps i dag<small>${last ? 'Sidst: ' + esc(last) : 'fx 8-8-6'}</small></span>
-              <input class="reps-input" type="text" inputmode="numeric" placeholder="Skriv reps"
-                value="${esc(entry && entry.reps ? entry.reps : '')}" onchange="setReps('${exId}', this.value, '${dayId}')" />
-            </div>
+            ${setBoxesHtml(dayId, exId)}
           </div>`;
       }).join('');
 
       return `
         ${renderWarning()}
-        <div class="day-banner ${theme}">
-          <div class="banner-top">
-            <div>
-              <h2>${day.title}</h2>
-              <p>${st.done} af ${st.planned} sæt · ${st.exercisesDone}/${day.items.length} øvelser</p>
-            </div>
-            <span class="sync-tag">${theme === 'upper' ? 'UPPER' : 'LOWER'}</span>
-          </div>
-          <div class="mini-bar"><div style="width:${pct}%"></div></div>
-        </div>
+        <div class="day-banner ${theme}" id="day-banner-inner">${bannerInnerHtml(dayId)}</div>
         ${cards}
-        <button class="finish-btn ${theme} ${st.finished ? 'finished' : ''}" onclick="toggleFinish('${dayId}')">
-          ${st.finished ? '✓ Pas gemt – tryk for at genåbne' : `Afslut træning (${st.done}/${st.planned} sæt)`}
-        </button>`;
+        ${finishBtnHtml(dayId)}`;
     }
 
     function renderStats() {
@@ -2518,7 +2659,7 @@
           <div class="row">
             <div><strong style="color:${color}">${DAYS[d].short}</strong>
               <span style="color:var(--muted); font-size:12px;"> ${DAYS[d].type === 'upper' ? 'Upper' : 'Lower'}</span></div>
-            <div><strong>${st.done}/${st.planned}</strong> sæt
+            <div><strong>${st.pct}%</strong> <span style="color:var(--muted); font-size:12px">${st.done}/${st.planned} sæt</span>
               ${st.finished ? '<span style="color:var(--upper); margin-left:6px;">✓</span>' : ''}</div>
           </div>`;
       }).join('');
@@ -2531,7 +2672,7 @@
           <h3>Tidligere uger</h3>
           ${weeks.map((k) => {
             const ws = weekStats(k);
-            return `<div class="row"><span style="color:var(--muted)">${weekLabel(k)}</span><strong>${ws.sessions}/4 pas · ${ws.done}/${ws.planned} sæt</strong></div>`;
+            return `<div class="row"><span style="color:var(--muted)">${weekLabel(k)}</span><strong>${ws.sessions}/4 pas · ${ws.pct}%</strong></div>`;
           }).join('')}
         </div>` : '';
 
@@ -2565,7 +2706,7 @@
             <div class="kpi"><div class="big">${w.done}<small>/${w.planned}</small></div><div class="hint">sæt gennemført</div></div>
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, w.pct)}%"></div></div>
-          <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugens sæt · ${verdict}</p>
+          <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugen gennemført · ${verdict}</p>
         </div>
 
         <div class="stat-card">
