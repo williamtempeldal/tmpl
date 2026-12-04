@@ -928,6 +928,12 @@
     .w-list li:nth-child(1) { animation-delay: 0.1s; } .w-list li:nth-child(2) { animation-delay: 0.25s; } .w-list li:nth-child(3) { animation-delay: 0.4s; }
     .w-list li:nth-child(4) { animation-delay: 0.55s; } .w-list li:nth-child(5) { animation-delay: 0.7s; }
     .w-tease .w-big { animation: wIn 0.8s ease; }
+    .mi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 10px 0 4px; }
+    .mi-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .mi-top b { color: var(--text); font-weight: 800; }
+    .mi-bar { height: 5px; border-radius: 9px; background: var(--surface-2); overflow: hidden; margin-top: 3px; border: 1px solid var(--border); }
+    .mi-bar i { display: block; height: 100%; border-radius: 9px; background: var(--food-2); }
+    .mi-bar i.full { background: var(--food-4); }
   </style>
 </head>
 <body>
@@ -1170,16 +1176,16 @@
             <h3>🧬 ${final ? 'Dagens evaluering' : 'Vitaminer & mineraler'}</h3>
             <span>${rows.filter((r) => r.pct >= 100).length}/${rows.length} nået ${microOpen ? '▴' : '▾'}</span>
           </div>
-          ${missing.length ? `<div class="miss">
-            <div class="miss-title">${final ? 'Du fik for lidt af' : 'Mangler stadig'}:</div>
-            ${missing.slice(0, microOpen ? 99 : 4).map((r) => `<div class="miss-row"><strong>${r.name}</strong> <span>${r.pct}%</span><div class="hint">Fx ${r.src}</div></div>`).join('')}
-          </div>` : `<p class="hint" style="margin:6px 0">Flot – alle vitaminer og mineraler er dækket i dag 💪</p>`}
-          ${microOpen ? rows.map((r) => `
+          ${!microOpen ? `<div class="mi-grid">${rows.map((r) => `
+            <div class="mi"><div class="mi-top"><span>${r.name}</span><b>${r.pct}%</b></div>
+              <div class="mi-bar"><i class="${r.pct >= 100 ? 'full' : ''}" style="width:${Math.min(100, r.pct)}%"></i></div></div>`).join('')}</div>`
+          : rows.map((r) => `
             <div class="micro-row">
               <div class="macro-top"><span>${r.name}</span><strong>${fmt(r.v)}<small> / ${r.target} ${r.unit} · ${r.pct}%</small></strong></div>
-              <div class="macro-bar"><div class="mb-${r.cls}" style="width:${Math.min(100, r.pct)}%"></div></div>
-            </div>`).join('') : ''}
-          <p class="hint micro-note">${cov < 90 ? `Vitamindata dækker ${cov}% af dagens kalorier – hurtig-tilføj og mange scannede varer har ingen vitamindata, så tallene kan være for lave. ` : ''}Vejledende cirka-tal ift. NNR 2023 (mænd). ${microOpen ? '' : 'Tryk for alle tal.'}</p>
+              <div class="mi-bar"><i class="${r.pct >= 100 ? 'full' : ''}" style="width:${Math.min(100, r.pct)}%"></i></div>
+              <div class="hint" style="font-size:11px;margin-top:2px">Fx ${r.src}</div>
+            </div>`).join('')}
+          <p class="hint micro-note">${cov < 90 ? `Vitamindata dækker ${cov}% af dagens kalorier – hurtig-tilføj og mange scannede varer har ingen vitamindata, så tallene kan være for lave. ` : ''}Procent af det anbefalede dagsbehov (NNR 2023, mænd). ${microOpen ? '' : 'Tryk for mængder og gode kilder.'}</p>
         </div>`;
     }
 
@@ -2524,7 +2530,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.3';
+    const APP_VERSION = '4.4';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
