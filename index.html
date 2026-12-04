@@ -955,6 +955,7 @@
   <nav class="bottom-nav" id="bottom-nav"></nav>
 
   <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
+  <input type="file" id="lifesum-file" accept=".csv,.json,text/csv,application/json" multiple style="display:none" onchange="importLifesum(this)" />
   <div class="toast" id="toast"></div>
   <span class="saved" id="saved">Gemt ✓</span>
   <div class="scanner" id="scanner"></div>
@@ -2539,7 +2540,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.6';
+    const APP_VERSION = '4.7';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3889,6 +3890,9 @@
           <button class="ghost-btn" onclick="exportBackup()">Gem backup</button>
           <button class="ghost-btn" onclick="document.getElementById('import-file').click()">Importér</button>
         </div>
+        <h4 class="snap-title">Skift fra Lifesum</h4>
+        <p class="hint" style="margin:0 0 6px;">Hent dine data på account.lifesum.com → Your data → Export my data. Pak ZIP-filen ud, og vælg <strong>food.csv</strong> og <strong>weighins.csv</strong> (eller en færdig TMPL-importfil).</p>
+        <button class="ghost-btn" style="width:100%" onclick="document.getElementById('lifesum-file').click()">Importér fra Lifesum</button>
         <h4 class="snap-title">Automatiske kopier på telefonen</h4>
         <p class="hint" style="margin:0 0 6px;">Appen gemmer selv en kopi hver dag (de sidste 14 dage). Brug dem, hvis noget går galt – fx en forkert import eller noget du kom til at slette.</p>
         ${snapList.length ? snapList.slice(0, 7).map((s) => `<div class="row"><span>${dayLabel(s.day)} <small style="color:var(--muted)">${s.day}</small></span><button class="chip" onclick="restoreSnapshot('${s.day}')">Gendan</button></div>`).join('')
@@ -4621,6 +4625,99 @@
         ${renderMuscleCard()}
         ${relCard}
         ${foodCard}`;
+    }
+
+    // ------------------------------------------------------------------
+    // Import fra Lifesum (food.csv + weighins.csv fra Lifesums dataeksport)
+    // ------------------------------------------------------------------
+    function parseCsv(text) {
+      const rows = []; let row = [], cur = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+          else cur += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += ch;
+      }
+      if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+      const head = (rows.shift() || []).map((h) => h.trim());
+      return rows.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] == null ? '' : r[i]])));
+    }
+    function lifesumConvert(foodCsv, weighCsv) {
+      const num = (v) => { const x = parseFloat(String(v || '').replace(',', '.')); return isFinite(x) ? x : 0; };
+      const times = { breakfast: 8, lunch: 12, dinner: 18, snack: 15 };
+      const foods = {}, log = {}, keyOf = {};
+      let n = 0;
+      (foodCsv ? parseCsv(foodCsv) : []).forEach((r) => {
+        if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return;
+        const slot = times[r.meal_type] != null ? r.meal_type : 'snack';
+        const g = num(r.amount_in_grams);
+        const kcal = num(r.calories), p = num(r.protein), c = num(r.carbs), f = num(r.fat);
+        const title = (r.title || 'Ukendt').trim(), brand = (r.brand || '').trim();
+        let ref = null;
+        if (g > 0) {
+          const k = (title + '|' + brand).toLowerCase();
+          if (!keyOf[k]) {
+            const id = 'ls_' + Object.keys(keyOf).length.toString(36);
+            const micro = {};
+            if (r.carbs_fiber !== '') micro.fib = r1(num(r.carbs_fiber) / g * 100);
+            if (r.potassium !== '' && num(r.potassium) > 0) micro.k = r1(num(r.potassium) * 1000 / g * 100);
+            foods[id] = { id, name: title, brand, per100: { kcal: r1(kcal / g * 100), p: r1(p / g * 100), c: r1(c / g * 100), f: r1(f / g * 100), micro: Object.keys(micro).length ? micro : undefined }, servingG: null, barcode: null, source: 'lifesum' };
+            keyOf[k] = id;
+          }
+          ref = keyOf[k];
+        }
+        const [y, m, d] = r.date.split('-').map(Number);
+        const amount = g > 0 ? `${r0(g)} g` : `${num(r.amount) || 1} ${r.serving_name || 'stk'}`;
+        (log[r.date] || (log[r.date] = [])).push({
+          id: 'ls' + (n++).toString(36), slot, type: ref ? 'food' : 'quick', ref, name: title + (brand ? ` (${brand})` : ''), amount, g: g || undefined,
+          kcal: r1(kcal), p: r1(p), c: r1(c), f: r1(f), at: new Date(y, m - 1, d, times[slot], 0).toISOString(), src: 'lifesum'
+        });
+      });
+      const wmap = {};
+      (weighCsv ? parseCsv(weighCsv) : []).forEach((r) => { const kg = num(r.weight_kg); if (r.date && kg > 20) wmap[r.date] = kg; });
+      const weights = Object.entries(wmap).map(([date, kg]) => ({ date, kg }));
+      return { app: 'tmpl', kind: 'lifesum-import', foods, log, weights };
+    }
+    function mergeLifesum(data) {
+      let days = 0, items = 0, skipped = 0, w = 0;
+      Object.assign(food.foods, Object.fromEntries(Object.entries(data.foods || {}).filter(([id]) => !food.foods[id])));
+      Object.entries(data.log || {}).forEach(([date, entries]) => {
+        const l = dayLog(date, true);
+        if ((l.entries || []).some((e) => e.src !== 'lifesum')) { skipped++; return; } // dage du allerede har logget i TMPL røres ikke
+        l.entries = entries.concat((l.entries || []).filter((e) => e.src !== 'lifesum'));
+        days++; items += entries.length;
+      });
+      (data.weights || []).forEach((p) => { if (!food.weights.some((x) => x.date === p.date)) { food.weights.push(p); w++; } });
+      food.weights.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      saveFood();
+      return { days, items, skipped, w };
+    }
+    function importLifesum(input) {
+      const files = [...(input.files || [])];
+      input.value = '';
+      if (!files.length) return;
+      Promise.all(files.map((f) => f.text().then((t) => ({ name: f.name.toLowerCase(), t })))).then((list) => {
+        try {
+          let data;
+          const js = list.find((x) => x.name.endsWith('.json'));
+          if (js) { data = JSON.parse(js.t); if (data.kind !== 'lifesum-import') throw new Error('x'); }
+          else {
+            const fc = list.find((x) => x.name.includes('food') && !x.name.includes('custom'));
+            const wc = list.find((x) => x.name.includes('weigh'));
+            if (!fc && !wc) throw new Error('x');
+            data = lifesumConvert(fc && fc.t, wc && wc.t);
+          }
+          const nd = Object.keys(data.log || {}).length;
+          if (!confirm(`Importér ${nd} dage med madlog og ${(data.weights || []).length} vejninger fra Lifesum?\n\nDage du allerede har logget i TMPL bliver ikke rørt.`)) return;
+          const r = mergeLifesum(data);
+          render();
+          showToast(`Importeret: ${r.days} dage · ${r.items} madvarer · ${r.w} vejninger`);
+        } catch (e) { showToast('Kunne ikke læse filerne – vælg food.csv og weighins.csv fra Lifesum'); }
+      });
     }
 
     // Swipe mellem Træning og Mad
