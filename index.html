@@ -670,6 +670,34 @@
     .pl-row small { grid-column: 2 / 4; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: -2px; }
     .insights { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
     .insights li { margin: 4px 0; }
+    /* Kant-fix: gradient helt ud til kanten på aktive knapper */
+    .sec-btn, .tab-btn, .chip, .food-btn, .finish-btn, .scan-btn, .bottom-actions button, .week-pill { background-origin: border-box !important; background-repeat: no-repeat !important; }
+    .sec-btn.active, .tab-btn.active { border-color: transparent !important; }
+    .sec-ico { width: 22px; height: 22px; fill: currentColor; vertical-align: -4px; margin-right: 2px; }
+    .sec-btn.train:not(.active) .sec-ico { fill: var(--upper); }
+
+    /* Programredigering */
+    .prog-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .pr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pr-main strong { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pr-main small { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .pr-btn { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 900; cursor: pointer; flex: none; }
+    .pr-btn:disabled { opacity: 0.3; }
+    .pr-btn.del { color: #e11d48; }
+    .edit-day { margin-top: 10px; }
+
+    /* Handlingsknapper i bunden (nemme at nå med tommelfingeren) */
+    .bottom-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.9);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--border); max-width: 640px; margin: 0 auto; }
+    body.dark .bottom-actions { background: rgba(11, 10, 28, 0.9); }
+    .bottom-actions button { border: none; border-radius: 16px; padding: 10px 6px; font-weight: 900; font-size: 13px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; background-origin: border-box; }
+    .bottom-actions span { font-size: 20px; line-height: 1; }
+    .ba-main { color: #fff; font-size: 15px !important; background: linear-gradient(135deg, var(--food-3), var(--food-4)); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35); }
+    .ba-side { color: var(--food-4); background: var(--food-soft); border: 1.5px solid #ddd6fe !important; }
+    body.dark .ba-side { color: #c4b5fd; border-color: var(--border) !important; }
+    body.food-mode.add-tab { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
@@ -1801,7 +1829,7 @@
     function setChartMode(v) { chartMode = v; render(); }
 
     function renderStrengthChart() {
-      const options = Object.entries(EXERCISES).filter(([, ex]) => !ex.noProgress)
+      const options = Object.entries(EXERCISES).filter(([id, ex]) => !ex.noProgress && DAY_IDS.some((d) => DAYS[d].items.includes(id)))
         .map(([id, ex]) => `<option value="${id}" ${id === chartEx ? 'selected' : ''}>${esc(ex.name)}</option>`).join('');
       const pts = exerciseSeries(chartEx, chartMode);
       const first = pts[0], last = pts[pts.length - 1];
@@ -1897,11 +1925,11 @@
     function renderFoodAdd() {
       return `
         ${renderWarning()}
-        <div class="add-actions">
-          <button class="scan-btn" onclick="openScanner()"><span class="big-ico">▥</span>Scan stregkode</button>
-          <button class="scan-btn alt" onclick="openFoodForm(null)"><span class="big-ico">✎</span>Opret madvare</button>
+        <div class="bottom-actions">
+          <button class="ba-side" onclick="openFoodForm(null)"><span>✎</span>Opret</button>
+          <button class="ba-main" onclick="openScanner()"><span>▥</span>Scan stregkode</button>
+          <button class="ba-side" onclick="openQuickAdd()"><span>⚡</span>Hurtig</button>
         </div>
-        <button class="quick-btn" onclick="openQuickAdd()">⚡ Hurtig-tilføj <span>– kalorier & makroer uden stregkode</span></button>
         <p class="hint" style="margin:2px 2px 10px">🕒 Det du tilføjer nu, lægges automatisk under <strong>${slotName(defaultSlot())}</strong>.</p>
         <input class="field search" id="food-q" placeholder="🔎 Søg madvare eller eget måltid…" value="${esc(foodQuery)}" oninput="onFoodSearch(this.value)" />
         <div id="food-results">${renderSearchResults(foodQuery)}</div>`;
@@ -2073,7 +2101,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '2.7';
+    const APP_VERSION = '2.8';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2082,7 +2110,7 @@
     // PROGRAMMET – ret her, hvis du vil ændre øvelser, mål eller dage.
     // sets = antal planlagte sæt (bruges til ugestatistikken).
     // ------------------------------------------------------------------
-    const EXERCISES = {
+    const DEFAULT_EXERCISES = {
       // Delte Upper-øvelser (Tirsdag + Fredag)
       bench:        { name: 'Bench pres',                    target: '3*8',  sets: 3, startWeight: '125 kg',  startReps: '3-3-2',       shared: true },
       pullups:      { name: 'Pullups/lat pull',              target: '3*6',  sets: 3, startWeight: '30/120',  startReps: '5-4-3/5-4-2', shared: true },
@@ -2108,7 +2136,7 @@
       landmine:     { name: 'Landmine Rainbow',              target: '3*10', sets: 3, startWeight: '25 kg',   startReps: '10-10-10' }
     };
 
-    const DAYS = {
+    const DEFAULT_DAYS = {
       tue: { short: 'Tirsdag', title: 'Upper 1 – Tirsdag', type: 'upper', partner: 'Fredag',
              items: ['bench', 'pullups', 'shoulder', 'dips', 'row', 'lateral', 'pushdown', 'overhead_tue'] },
       thu: { short: 'Torsdag', title: 'Lower 2 – Torsdag', type: 'lower', partner: 'Søndag',
@@ -2118,6 +2146,10 @@
       sun: { short: 'Søndag', title: 'Lower 1 – Søndag', type: 'lower', partner: 'Torsdag',
              items: ['sprint', 'bss', 'leg_ext', 'leg_curl', 'rainbow', 'lunges', 'bicep_curl', 'cable_bicep'] }
     };
+
+    // Det aktive program (kan redigeres i appen og gemmes i state.program)
+    let EXERCISES = DEFAULT_EXERCISES;
+    let DAYS = DEFAULT_DAYS;
 
     // ------------------------------------------------------------------
     // Hjælpere
@@ -2191,8 +2223,47 @@
         sessions: {},
         section: 'train',
         foodTab: 'today',
-        theme: 'auto'
+        theme: 'auto',
+        program: defaultProgram()
       };
+    }
+
+    function defaultProgram() {
+      const days = {};
+      DAY_IDS.forEach((d) => { days[d] = { title: DEFAULT_DAYS[d].title, type: DEFAULT_DAYS[d].type, items: [...DEFAULT_DAYS[d].items] }; });
+      return { exercises: clone(DEFAULT_EXERCISES), days };
+    }
+
+    function normalizeProgram(pg) {
+      if (!pg || !pg.exercises || !pg.days) return defaultProgram();
+      const out = { exercises: { ...pg.exercises }, days: {} };
+      DAY_IDS.forEach((d) => {
+        const src = pg.days[d] || {};
+        out.days[d] = {
+          title: src.title || DEFAULT_DAYS[d].title,
+          type: src.type === 'lower' || src.type === 'upper' ? src.type : DEFAULT_DAYS[d].type,
+          items: (Array.isArray(src.items) ? src.items : DEFAULT_DAYS[d].items).filter((id) => out.exercises[id])
+        };
+      });
+      return out;
+    }
+
+    // Bygger EXERCISES/DAYS ud fra det gemte program. "Delt" = øvelsen bruges på flere dage (vægten synkroniseres)
+    function applyProgram() {
+      EXERCISES = state.program.exercises;
+      DAYS = {};
+      DAY_IDS.forEach((d) => {
+        const pd = state.program.days[d];
+        DAYS[d] = { short: DEFAULT_DAYS[d].short, title: pd.title, type: pd.type, items: pd.items };
+      });
+      Object.entries(EXERCISES).forEach(([id, ex]) => {
+        const used = DAY_IDS.filter((d) => DAYS[d].items.includes(id));
+        ex.shared = used.length > 1;
+      });
+    }
+
+    function partnersOf(exId, dayId) {
+      return DAY_IDS.filter((d) => d !== dayId && DAYS[d].items.includes(exId)).map((d) => DAYS[d].short).join(' & ');
     }
 
     function todayDayId() {
@@ -2212,6 +2283,11 @@
       if (!['train', 'food'].includes(s.section)) s.section = 'train';
       if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
       if (!['today', 'add', 'meals', 'body', 'goals'].includes(s.foodTab)) s.foodTab = 'today';
+      s.program = normalizeProgram(saved.program);
+      Object.entries(s.program.exercises).forEach(([id, ex]) => {
+        if (s.weights[id] == null) s.weights[id] = ex.startWeight || '';
+        if (s.startWeights[id] == null) s.startWeights[id] = s.weights[id];
+      });
       return s;
     }
 
@@ -2244,6 +2320,7 @@
     }
 
     let state = loadState();
+    applyProgram();
 
     function saveState(showIndicator = true) {
       try {
@@ -2398,7 +2475,7 @@
       saveState();
       render();
       flashCard(exId);
-      if (EXERCISES[exId].shared) showToast(`${EXERCISES[exId].name}: ${state.weights[exId]} (synk med ${DAYS[dayId].partner})`);
+      if (EXERCISES[exId].shared) showToast(`${EXERCISES[exId].name}: ${state.weights[exId]} (synk med ${partnersOf(exId, dayId)})`);
     }
 
     function setWeight(exId, val, dayId) {
@@ -2535,6 +2612,7 @@
           if (!confirm('Erstat dine nuværende data med denne backup?')) return;
           state = next;
           if (parsed.food) { food = normalizeFood(parsed.food); saveFood(); }
+          applyProgram();
           saveState();
           render();
           showToast('Backup indlæst');
@@ -2617,7 +2695,7 @@
 
     function renderTabs() {
       document.getElementById('section-nav').innerHTML = `
-        <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')">🏛️ Træning</button>
+        <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="7.5" y="10.8" width="9" height="2.4" rx="1"/><rect x="16.5" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg> Træning</button>
         <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')">🍽️ Mad</button>`;
       if (state.section === 'food') {
         const ft = [
@@ -2653,8 +2731,8 @@
           <h3 class="ex-title">${esc(ex.name)}</h3>
           <div class="ex-meta">
             <span>Mål: <strong>${esc(ex.target)}</strong></span>
-            <span class="badge sets">${entrySets(exId, entry)}/${ex.sets} sæt${pct > 0 && pct < 100 ? ` · ${pct}%` : ''}</span>
-            ${ex.shared ? `<span class="badge shared">⇄ ${day.partner}</span>` : ''}
+            <span class="badge sets">${entrySets(exId, entry)}/${ex.sets} sæt</span>
+            ${ex.shared ? `<span class="badge shared">⇄ ${partnersOf(exId, dayId)}</span>` : ''}
             ${isReady(exId) ? `<span class="badge ready">🔥 Klar til øgning</span>` : ''}
           </div>
         </div>
@@ -2702,7 +2780,7 @@
             ${Array.from({ length: ex.sets }, (_, i) => {
               const v = curArr[i] && curArr[i] !== '0' ? curArr[i] : '';
               const ph = lastArr[i] && lastArr[i] !== '0' ? lastArr[i] : '–';
-              return `<label class="set-cell"><span>Sæt ${i + 1}${p === 0 ? ` · ${Math.round(w[i] * 100)}%` : ''}</span>
+              return `<label class="set-cell"><span>Sæt ${i + 1}</span>
                 <input class="set-box" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3"
                   data-part="${p}" data-i="${i}" value="${esc(v)}" placeholder="${esc(ph)}"
                   oninput="onSetInput(this, '${dayId}', '${exId}')" onkeydown="setBoxKey(event, this)" /></label>`;
@@ -2738,7 +2816,150 @@
         ${renderWarning()}
         <div class="day-banner ${theme}" id="day-banner-inner">${bannerInnerHtml(dayId)}</div>
         ${cards}
-        ${finishBtnHtml(dayId)}`;
+        ${finishBtnHtml(dayId)}
+        <button class="ghost-btn edit-day" onclick="openProgramEditor('${dayId}')">🛠️ Rediger øvelser for ${day.short.toLowerCase()}</button>`;
+    }
+
+    // ------------------------------------------------------------------
+    // Programredigering: tilføj, fjern, flyt og opret øvelser
+    // ------------------------------------------------------------------
+    let editDay = 'tue';
+
+    function openProgramEditor(dayId) {
+      if (dayId) editDay = dayId;
+      const pd = state.program.days[editDay];
+      const items = pd.items;
+      const others = Object.entries(EXERCISES).filter(([id]) => !items.includes(id))
+        .sort((a, b) => a[1].name.localeCompare(b[1].name, 'da'));
+      openSheet(`
+        <h3>🛠️ Rediger program</h3>
+        <div class="chips">${DAY_IDS.map((d) => `<button class="chip ${d === editDay ? 'on' : ''}" onclick="openProgramEditor('${d}')">${DEFAULT_DAYS[d].short}</button>`).join('')}</div>
+        <div class="form-grid">
+          <label>Navn på dagen<input class="field" value="${esc(pd.title)}" onchange="setDayTitle(this.value)" /></label>
+          <label>Type<select class="field" onchange="setDayType(this.value)">
+            <option value="upper" ${pd.type === 'upper' ? 'selected' : ''}>Upper (mint)</option>
+            <option value="lower" ${pd.type === 'lower' ? 'selected' : ''}>Lower (pink)</option></select></label>
+        </div>
+        <div class="list-title">Øvelser (${items.length})</div>
+        ${items.length ? items.map((id, i) => {
+          const ex = EXERCISES[id];
+          return `<div class="prog-row">
+            <div class="pr-main"><strong>${esc(ex.name)}</strong><small>${esc(ex.target)}${ex.shared ? ` · ⇄ ${partnersOf(id, editDay)}` : ''}</small></div>
+            <button class="pr-btn" onclick="moveExercise(${i}, -1)" ${i === 0 ? 'disabled' : ''} aria-label="Op">↑</button>
+            <button class="pr-btn" onclick="moveExercise(${i}, 1)" ${i === items.length - 1 ? 'disabled' : ''} aria-label="Ned">↓</button>
+            <button class="pr-btn" onclick="openExerciseForm('${id}')" aria-label="Rediger">✎</button>
+            <button class="pr-btn del" onclick="removeFromDay('${id}')" aria-label="Fjern">×</button>
+          </div>`;
+        }).join('') : `<p class="hint">Ingen øvelser på denne dag endnu.</p>`}
+        <button class="food-btn" onclick="openExerciseForm(null)">+ Ny øvelse</button>
+        ${others.length ? `<div class="list-title">Tilføj eksisterende øvelse</div>
+          ${others.map(([id, ex]) => `<button class="result" onclick="addToDay('${id}')"><span class="r-main"><span class="r-name">+ ${esc(ex.name)}</span>
+            <span class="r-sub">${esc(ex.target)}${DAY_IDS.some((d) => DAYS[d].items.includes(id)) ? ` · bruges ${DAY_IDS.filter((d) => DAYS[d].items.includes(id)).map((d) => DAYS[d].short).join(' & ')} – vægten deles` : ' · bruges ikke lige nu'}</span></span></button>`).join('')}` : ''}
+        <p class="hint micro-note">Bruger du samme øvelse på flere dage, deler de vægt automatisk. Din historik bliver gemt, også når du fjerner en øvelse.</p>
+      `);
+    }
+
+    function programChanged() {
+      applyProgram();
+      saveState();
+      render();
+      if (document.getElementById('sheet-backdrop').classList.contains('open') && !document.getElementById('ef-name')) openProgramEditor();
+    }
+
+    function setDayTitle(v) { state.program.days[editDay].title = v.trim() || DEFAULT_DAYS[editDay].title; programChanged(); }
+    function setDayType(v) { state.program.days[editDay].type = v; programChanged(); }
+    function moveExercise(i, dir) {
+      const items = state.program.days[editDay].items;
+      const j = i + dir;
+      if (j < 0 || j >= items.length) return;
+      [items[i], items[j]] = [items[j], items[i]];
+      programChanged();
+    }
+    function removeFromDay(id) {
+      const pd = state.program.days[editDay];
+      pd.items = pd.items.filter((x) => x !== id);
+      programChanged();
+      showToast(`${EXERCISES[id].name} fjernet fra ${DEFAULT_DAYS[editDay].short.toLowerCase()}`);
+    }
+    function addToDay(id) {
+      state.program.days[editDay].items.push(id);
+      programChanged();
+      showToast(`${EXERCISES[id].name} tilføjet`);
+    }
+
+    function openExerciseForm(id) {
+      const ex = id ? EXERCISES[id] : null;
+      const t = ex ? parseTarget(ex.target) : null;
+      const used = id ? DAY_IDS.filter((d) => DAYS[d].items.includes(id)) : [];
+      openSheet(`
+        <h3>${ex ? 'Rediger øvelse' : 'Ny øvelse'}</h3>
+        <label>Navn<input class="field" id="ef-name" value="${esc(ex ? ex.name : '')}" placeholder="fx Incline dumbbell pres" /></label>
+        <div class="form-grid">
+          <label>Antal sæt<input class="field" id="ef-sets" type="number" inputmode="numeric" min="1" max="8" value="${ex ? ex.sets : 3}" /></label>
+          <label>Mål-reps pr. sæt<input class="field" id="ef-reps" type="number" inputmode="numeric" value="${t ? t.reps : (ex ? '' : 8)}" placeholder="${ex && !t ? esc(ex.target) : ''}" /></label>
+          ${ex ? '' : `<label class="span2">Startvægt<input class="field" id="ef-w" placeholder="fx 60 kg" /></label>`}
+        </div>
+        <label class="check"><input type="checkbox" id="ef-time" ${ex && ex.noProgress ? 'checked' : ''} /> Tidsbaseret (fx sprint/cardio) – ingen "klar til øgning"</label>
+        <button class="food-btn" onclick="saveExerciseForm('${id || ''}')">${ex ? 'Gem øvelse' : `Opret og tilføj til ${DEFAULT_DAYS[editDay].short.toLowerCase()}`}</button>
+        <button class="ghost-btn" onclick="openProgramEditor()">Tilbage</button>
+        ${ex ? (used.length
+          ? `<p class="hint micro-note">For at slette øvelsen helt skal den først fjernes fra ${used.map((d) => DAYS[d].short).join(' & ')}.</p>`
+          : `<button class="ghost-btn danger" onclick="deleteExercise('${id}')">Slet øvelse helt</button>`) : ''}
+      `);
+    }
+
+    function saveExerciseForm(id) {
+      const name = document.getElementById('ef-name').value.trim();
+      if (!name) { showToast('Giv øvelsen et navn'); return; }
+      const sets = Math.max(1, Math.min(8, parseInt(document.getElementById('ef-sets').value, 10) || 3));
+      const reps = parseInt(document.getElementById('ef-reps').value, 10);
+      const timeBased = document.getElementById('ef-time').checked;
+      if (id) {
+        const ex = state.program.exercises[id];
+        ex.name = name;
+        ex.sets = sets;
+        if (reps) ex.target = `${sets}*${reps}`;
+        else if (parseTarget(ex.target)) ex.target = `${sets}*${parseTarget(ex.target).reps}`;
+        ex.noProgress = timeBased;
+      } else {
+        const newId = 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const w = (document.getElementById('ef-w').value || '').trim() || '0 kg';
+        state.program.exercises[newId] = { name, target: reps ? `${sets}*${reps}` : `${sets} sæt`, sets, startWeight: w, startReps: '', noProgress: timeBased };
+        state.weights[newId] = w;
+        state.startWeights[newId] = w;
+        state.program.days[editDay].items.push(newId);
+        showToast(`${name} oprettet`);
+      }
+      applyProgram();
+      saveState();
+      render();
+      openProgramEditor();
+    }
+
+    function deleteExercise(id) {
+      delete state.program.exercises[id];
+      applyProgram();
+      saveState();
+      render();
+      openProgramEditor();
+    }
+
+    function resetProgram() {
+      if (!confirm('Nulstil programmet til det oprindelige? Din historik bliver gemt.')) return;
+      state.program = defaultProgram();
+      Object.entries(state.program.exercises).forEach(([id, ex]) => { if (state.weights[id] == null) state.weights[id] = ex.startWeight; });
+      applyProgram();
+      saveState();
+      render();
+    }
+
+    function renderProgramCard() {
+      return `<div class="stat-card"><h3>🛠️ Program</h3>
+        <p class="hint">Tilføj, fjern eller flyt øvelser – fx når du skifter program.</p>
+        <div class="btn-row">
+          <button class="ghost-btn" onclick="openProgramEditor('${DAY_IDS.includes(state.activeTab) ? state.activeTab : 'tue'}')">Rediger program</button>
+          <button class="ghost-btn" onclick="resetProgram()">Nulstil</button>
+        </div></div>`;
     }
 
     function renderStats() {
@@ -2774,7 +2995,7 @@
         </div>` : '';
 
       // Progression siden start
-      const progRows = Object.entries(EXERCISES).map(([id, ex]) => {
+      const progRows = Object.entries(EXERCISES).filter(([id]) => DAY_IDS.some((d) => DAYS[d].items.includes(id))).map(([id, ex]) => {
         const a = firstNumber(state.startWeights[id]);
         const b = firstNumber(state.weights[id]);
         if (ex.noProgress || a == null || b == null) return '';
@@ -2831,6 +3052,7 @@
           </div>
         </div>
 
+        ${renderProgramCard()}
         ${renderThemeCard()}
         ${install}
         <div class="version">TMPL v${APP_VERSION}</div>`;
@@ -2854,6 +3076,7 @@
 
     function render() {
       document.body.classList.toggle('food-mode', state.section === 'food');
+      document.body.classList.toggle('add-tab', state.section === 'food' && state.foodTab === 'add');
       applyTheme();
       renderTabs();
       updateHeader();
