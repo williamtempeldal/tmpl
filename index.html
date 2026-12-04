@@ -934,10 +934,19 @@
     .mi-bar { height: 5px; border-radius: 9px; background: var(--surface-2); overflow: hidden; margin-top: 3px; border: 1px solid var(--border); }
     .mi-bar i { display: block; height: 100%; border-radius: 9px; background: var(--food-2); }
     .mi-bar i.full { background: var(--food-4); }
+    /* Faner lidt længere nede – med sidetitel over, og de scroller med */
+    .topbar { position: static !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      padding-top: calc(env(safe-area-inset-top) + 14px) !important; }
+    .topbar::after { display: none !important; }
+    .page-head { padding: 6px 16px 12px; }
+    .page-head .hh-date { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .page-head .hh-hi { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
+    .tabs { padding-bottom: 14px !important; }
   </style>
 </head>
 <body>
   <div class="topbar">
+    <div class="page-head" id="page-head"></div>
     <nav class="section-switch" id="section-nav"></nav>
     <nav class="tabs" id="tabs-nav"></nav>
   </div>
@@ -2530,7 +2539,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.5';
+    const APP_VERSION = '4.6';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3153,6 +3162,8 @@
       renderBottomNav();
       document.body.classList.toggle('no-tabs', state.section === 'home' || state.section === 'stats');
       if (state.section === 'home' || state.section === 'stats') { document.getElementById('section-nav').innerHTML = ''; document.getElementById('tabs-nav').innerHTML = ''; return; }
+      const dateTxt = new Date().toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('page-head').innerHTML = `<div class="hh-date">${dateTxt}</div><div class="hh-hi">${state.section === 'food' ? 'Mad' : 'Træning'}</div>`;
       document.getElementById('section-nav').innerHTML = `
         <button class="sec-btn train ${state.section === 'train' ? 'active' : ''}" onclick="selectSection('train')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="7.5" y="10.8" width="9" height="2.4" rx="1"/><rect x="16.5" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg> Træning</button>
         <button class="sec-btn food ${state.section === 'food' ? 'active' : ''}" onclick="selectSection('food')"><svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 6.6c.5-1.9 1.9-3.3 3.6-3.6.2 1.9-1.2 3.6-3.6 3.6z"/><path d="M16.6 7.4c-1.6 0-2.6.9-4.4.9-1.8 0-2.9-.9-4.5-.9C5.2 7.4 3.2 9.6 3.2 13c0 4.3 3 8.6 5.3 8.6 1.4 0 2-.8 3.6-.8 1.6 0 2.1.8 3.6.8 2.4 0 5.1-4.3 5.1-8.4 0-3.6-2-5.8-4.2-5.8z"/></svg> Mad</button>`;
