@@ -760,6 +760,56 @@
     @keyframes snowfall { to { transform: translateY(105vh); } }
     @keyframes snowsway { from { margin-left: -12px; } to { margin-left: 12px; } }
     @media (prefers-reduced-motion: reduce) { #snow { display: none !important; } }
+
+    /* ================== BACKUP-BANNER ================== */
+    .backup-banner { display: flex; flex-direction: column; gap: 10px; background: var(--gold-soft); border: 1px solid rgba(180, 83, 9, 0.25); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+    .backup-banner strong { display: block; font-size: 15px; }
+    .backup-banner span { font-size: 13px; color: var(--muted); }
+    .bb-btns { display: flex; gap: 8px; }
+    .bb-btns button { flex: 1; border-radius: 12px; padding: 10px; font-weight: 800; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .bb-btns .bb-go { background: linear-gradient(90deg, var(--upper), var(--lower)); color: #fff; border: none; }
+    .snap-title { margin: 16px 0 4px; font-size: 14px; }
+    /* ================== WRAPPED ================== */
+    .wrapped-card { display: block; width: 100%; text-align: left; border: none; border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; color: #fff; cursor: pointer;
+      background: linear-gradient(120deg, #14b8a6, #ec4899 55%, #7c3aed); box-shadow: var(--shadow); font-family: inherit; }
+    .wrapped-card strong { display: block; font-size: 20px; font-weight: 900; margin: 2px 0; }
+    .wrapped-card span { font-size: 13px; opacity: 0.92; }
+    .wrapped-card .wc-kicker { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 99px; }
+    #wrapped { display: none; position: fixed; inset: 0; z-index: 200; color: #fff; padding: calc(env(safe-area-inset-top) + 18px) 26px 40px; user-select: none; -webkit-user-select: none; overflow: hidden; }
+    #wrapped.open { display: flex; flex-direction: column; }
+    #wrapped.w1, #wrapped.w13 { background: linear-gradient(180deg, #5eead4 0 30%, #f472b6 30% 58%, #db2777 58%); }
+    #wrapped.w2 { background: linear-gradient(160deg, #0d9488, #134e4a); }
+    #wrapped.w3 { background: linear-gradient(160deg, #db2777, #7c3aed); }
+    #wrapped.w4 { background: linear-gradient(160deg, #7c3aed, #1e1b4b); }
+    #wrapped.w5 { background: linear-gradient(160deg, #f472b6, #be185d); }
+    #wrapped.w6 { background: linear-gradient(160deg, #14b8a6, #7c3aed); }
+    #wrapped.w7 { background: linear-gradient(160deg, #be123c, #4c0519); }
+    #wrapped.w8 { background: linear-gradient(160deg, #22d3ee, #7c3aed); }
+    #wrapped.w9 { background: linear-gradient(160deg, #8b5cf6, #db2777); }
+    #wrapped.w10 { background: linear-gradient(160deg, #0e7490, #1e1b4b); }
+    #wrapped.w11 { background: linear-gradient(160deg, #38bdf8, #1d4ed8); }
+    #wrapped.w12 { background: linear-gradient(160deg, #0d9488, #db2777); }
+    .w-bars { display: flex; gap: 4px; }
+    .w-bars i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.35); }
+    .w-bars i.done, .w-bars i.now { background: #fff; }
+    .w-close { position: absolute; right: 16px; top: calc(env(safe-area-inset-top) + 32px); background: rgba(0,0,0,0.2); color: #fff; border: none; border-radius: 99px; width: 38px; height: 38px; font-size: 18px; z-index: 2; }
+    .w-slide { flex: 1; display: flex; flex-direction: column; justify-content: center; animation: wIn 0.45s ease; }
+    @keyframes wIn { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+    .w-kicker { font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
+    .w-huge { font-size: clamp(54px, 17vw, 88px); font-weight: 900; line-height: 0.95; letter-spacing: -2px; font-style: italic; text-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+    .w-huge small { font-size: 36px; letter-spacing: 0; }
+    .w-big { font-size: clamp(34px, 11vw, 46px); font-weight: 900; line-height: 1.05; font-style: italic; }
+    .w-slide p { font-size: 19px; font-weight: 700; line-height: 1.4; margin-top: 18px; opacity: 0.95; }
+    .w-list { list-style: none; counter-reset: w; padding: 0; margin: 10px 0 0; }
+    .w-list li { counter-increment: w; display: flex; align-items: center; gap: 14px; font-size: 24px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .w-list li::before { content: counter(w); font-size: 40px; font-weight: 900; font-style: italic; width: 36px; }
+    .w-list li strong { flex: 1; font-weight: 900; }
+    .w-list li span { opacity: 0.85; font-weight: 800; }
+    .w-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .w-sum div { background: rgba(255,255,255,0.18); border-radius: 18px; padding: 16px; }
+    .w-sum b { display: block; font-size: 38px; font-weight: 900; font-style: italic; }
+    .w-sum span { font-size: 14px; font-weight: 800; opacity: 0.9; }
+    .w-share { margin-top: 22px; background: #fff; color: #db2777; border: none; border-radius: 99px; padding: 16px; font-size: 17px; font-weight: 900; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -2162,7 +2212,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.4';
+    const APP_VERSION = '3.5';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -2346,6 +2396,8 @@
       if (!['train', 'food'].includes(s.section)) s.section = 'train';
       if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
       s.xmas = !!saved.xmas;
+      s.lastBackup = typeof saved.lastBackup === 'string' ? saved.lastBackup : null;
+      s.backupSnooze = +saved.backupSnooze || 0;
       if (!['today', 'add', 'meals', 'body', 'goals'].includes(s.foodTab)) s.foodTab = 'today';
       s.program = normalizeProgram(saved.program);
       Object.entries(s.program.exercises).forEach(([id, ex]) => {
@@ -2670,7 +2722,7 @@
       const fileName = `tmpl-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const file = new File([data], fileName, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'TMPL backup' }); return; }
+        try { await navigator.share({ files: [file], title: 'TMPL backup' }); markBackedUp(); showToast('Backup gemt'); return; }
         catch (e) { if (e.name === 'AbortError') return; }
       }
       const url = URL.createObjectURL(file);
@@ -2678,6 +2730,7 @@
       a.href = url; a.download = fileName;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      markBackedUp();
       showToast('Backup downloadet');
     }
 
@@ -3263,6 +3316,7 @@
           <p style="margin:0; font-size:14px; font-weight:700;">${w.pct}% af ugen gennemført · ${verdict}</p>
         </div>
 
+        ${renderWrappedCard()}
         ${renderMuscleCard()}
         ${renderStrengthChart()}
 
@@ -3282,11 +3336,7 @@
             <button class="ghost-btn" onclick="resetProgram()">Nulstil</button>
           </div>`)}
 
-        ${fold('backup', 'Backup', `<p class="hint" style="margin-bottom:4px;">Træning og mad ligger på telefonen. Tag en backup en gang imellem – og brug den, hvis du skifter telefon.</p>
-          <div class="btn-row">
-            <button class="ghost-btn" onclick="exportBackup()">Eksportér</button>
-            <button class="ghost-btn" onclick="document.getElementById('import-file').click()">Importér</button>
-          </div>`)}
+        ${fold('backup', '💾 Backup', renderBackupBody())}
 
         ${fold('theme', 'Udseende', renderThemeBody())}
         ${installBody ? fold('install', 'Installer som app', installBody) : ''}
@@ -3334,9 +3384,287 @@
       renderTabs();
       updateHeader();
       document.getElementById('app-content').innerHTML =
-        state.section === 'food' ? renderFood()
-        : state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab);
+        (typeof renderBackupBanner === 'function' ? renderBackupBanner() : '') + (state.section === 'food' ? renderFood()
+        : state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab));
       if (state.section === 'food' && state.foodTab === 'goals') updateGoalHint();
+    }
+
+
+    // ------------------------------------------------------------------
+    // Automatisk backup: daglige kopier på telefonen + ugentlig påmindelse
+    // ------------------------------------------------------------------
+    const SNAP_DB = 'tmpl_backups';
+    function snapDb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('no idb')); return; }
+        const req = indexedDB.open(SNAP_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('snaps', { keyPath: 'day' });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function snapAll() {
+      const db = await snapDb();
+      return new Promise((resolve) => {
+        const r = db.transaction('snaps').objectStore('snaps').getAll();
+        r.onsuccess = () => resolve((r.result || []).sort((a, b) => b.day.localeCompare(a.day)));
+        r.onerror = () => resolve([]);
+      });
+    }
+    let snapList = [];
+    async function autoSnapshot() {
+      try {
+        const db = await snapDb();
+        const today = dayKey();
+        const tx = db.transaction('snaps', 'readwrite');
+        const store = tx.objectStore('snaps');
+        store.put({ day: today, at: new Date().toISOString(), data: JSON.stringify({ app: 'tmpl', version: 2, state, food }) });
+        await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
+        const all = await snapAll();
+        if (all.length > 14) {
+          const tx2 = db.transaction('snaps', 'readwrite');
+          all.slice(14).forEach((s) => tx2.objectStore('snaps').delete(s.day));
+        }
+        snapList = (await snapAll()).map((s) => ({ day: s.day, at: s.at }));
+      } catch (e) { /* ingen IndexedDB – springes over */ }
+    }
+    async function restoreSnapshot(day) {
+      try {
+        const all = await snapAll();
+        const snap = all.find((s) => s.day === day);
+        if (!snap) return;
+        if (!confirm(`Gendan dine data fra kopien ${dayLabel(day).toLowerCase()} (${day})? Det du har lavet siden, forsvinder.`)) return;
+        const parsed = JSON.parse(snap.data);
+        state = normalize(parsed.state);
+        if (parsed.food) { food = normalizeFood(parsed.food); saveFood(); }
+        applyProgram();
+        saveState();
+        render();
+        showToast('Data gendannet');
+      } catch (e) { showToast('Kunne ikke gendanne kopien'); }
+    }
+    // Snapshot ved start og når appen lægges væk
+    autoSnapshot().then(() => { if (state.section === 'train' && state.activeTab === 'stats') render(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) autoSnapshot(); });
+    // Bed browseren om at beholde data (installerede apps får det normalt automatisk)
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+    const BACKUP_EVERY_DAYS = 7;
+    function backupAgeDays() {
+      if (!state.lastBackup) return null;
+      return Math.floor((Date.now() - new Date(state.lastBackup).getTime()) / 86400000);
+    }
+    function backupDue() {
+      const hasData = Object.keys(state.sessions).length > 0 || Object.keys(food.log).length > 0;
+      if (!hasData) return false;
+      if (state.backupSnooze && Date.now() < state.backupSnooze) return false;
+      const age = backupAgeDays();
+      return age === null || age >= BACKUP_EVERY_DAYS;
+    }
+    function renderBackupBanner() {
+      if (!backupDue()) return '';
+      const age = backupAgeDays();
+      return `<div class="backup-banner">
+        <div><strong>💾 Tid til backup</strong><span>${age === null ? 'Du har ikke taget en backup endnu.' : `Det er ${age} dage siden sidst.`} Gem den fx på Google Drive.</span></div>
+        <div class="bb-btns"><button class="bb-later" onclick="snoozeBackup()">Senere</button><button class="bb-go" onclick="exportBackup()">Gem backup</button></div>
+      </div>`;
+    }
+    function snoozeBackup() { state.backupSnooze = Date.now() + 2 * 86400000; saveState(false); render(); }
+    function markBackedUp() { state.lastBackup = new Date().toISOString(); state.backupSnooze = 0; saveState(false); render(); }
+    function renderBackupBody() {
+      const age = backupAgeDays();
+      const last = age === null ? 'Ingen backup endnu' : age === 0 ? 'Sidste backup: i dag' : `Sidste backup: for ${age} ${age === 1 ? 'dag' : 'dage'} siden`;
+      return `<p class="hint" style="margin:10px 0 4px;"><strong>${last}.</strong> Træning og mad ligger på telefonen. Gem en backup på fx Google Drive – appen minder dig om det hver ${BACKUP_EVERY_DAYS}. dag. Brug den, hvis du skifter telefon.</p>
+        <div class="btn-row">
+          <button class="ghost-btn" onclick="exportBackup()">Gem backup</button>
+          <button class="ghost-btn" onclick="document.getElementById('import-file').click()">Importér</button>
+        </div>
+        <h4 class="snap-title">Automatiske kopier på telefonen</h4>
+        <p class="hint" style="margin:0 0 6px;">Appen gemmer selv en kopi hver dag (de sidste 14 dage). Brug dem, hvis noget går galt – fx en forkert import eller noget du kom til at slette.</p>
+        ${snapList.length ? snapList.slice(0, 7).map((s) => `<div class="row"><span>${dayLabel(s.day)} <small style="color:var(--muted)">${s.day}</small></span><button class="chip" onclick="restoreSnapshot('${s.day}')">Gendan</button></div>`).join('')
+          : '<p class="hint">Ingen kopier endnu.</p>'}`;
+    }
+
+    // ------------------------------------------------------------------
+    // TMPL Wrapped – årets tal som "stories"
+    // ------------------------------------------------------------------
+    function wrappedYear() {
+      const d = new Date();
+      if (d.getMonth() === 11) return d.getFullYear();
+      if (d.getMonth() === 0) return d.getFullYear() - 1;
+      return null;
+    }
+    function computeWrapped(year) {
+      const Y = String(year);
+      const sessions = Object.values(state.sessions).filter((s) => (s.startedAt || s.week || '').startsWith(Y));
+      let pas = 0, sets = 0, volume = 0, reps = 0;
+      const exSets = {}, exFirst = {}, exBest = {}, muscles = {}, weeks = {}, weekdays = {};
+      const sorted = sessions.slice().sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)));
+      sorted.forEach((s) => {
+        let any = false;
+        Object.entries(s.entries || {}).forEach(([exId, e]) => {
+          const ex = EXERCISES[exId];
+          const n = ex ? entrySets(exId, e) : countSets(e.reps);
+          if (!n) return;
+          any = true;
+          sets += n;
+          exSets[exId] = (exSets[exId] || 0) + n;
+          const m = ex ? musclesFor(exId) : { p: [], s: [] };
+          (m.p || []).forEach((k) => { muscles[k] = (muscles[k] || 0) + n; });
+          if (ex && !ex.noProgress) {
+            const w = firstNumber(e.weight);
+            const rr = String(e.reps || '').split('/')[0].split(/[-,\s]+/).map((x) => parseInt(x, 10)).filter((x) => x > 0);
+            const rsum = rr.reduce((a, b) => a + b, 0);
+            reps += rsum;
+            if (w && w > 0) volume += w * rsum;
+            const est = e1rm(e.weight, e.reps);
+            if (est) {
+              if (exFirst[exId] == null) exFirst[exId] = est;
+              exBest[exId] = Math.max(exBest[exId] || 0, est);
+            }
+          }
+        });
+        if (any) {
+          pas++;
+          weeks[s.week] = true;
+          if (s.dayId) weekdays[s.dayId] = (weekdays[s.dayId] || 0) + 1;
+        }
+      });
+      const weekKeys = Object.keys(weeks).sort();
+      const weekRes = weekKeys.map((k) => ({ k, ...weekStats(k) }));
+      const bestWeek = weekRes.slice().sort((a, b) => b.pct - a.pct)[0];
+      const perfect = weekRes.filter((w) => w.sessions >= DAY_IDS.length).length;
+      const favEx = Object.entries(exSets).sort((a, b) => b[1] - a[1])[0];
+      let prog = null;
+      Object.keys(exBest).forEach((id) => {
+        const gain = exBest[id] - exFirst[id];
+        if (gain > 0 && (!prog || gain / exFirst[id] > prog.pct / 100)) prog = { id, from: exFirst[id], to: exBest[id], pct: Math.round((gain / exFirst[id]) * 100) };
+      });
+      const topMuscle = Object.entries(muscles).sort((a, b) => b[1] - a[1])[0];
+      const favDay = Object.entries(weekdays).sort((a, b) => b[1] - a[1])[0];
+
+      // Mad
+      const days = Object.entries(food.log).filter(([k, l]) => k.startsWith(Y) && ((l.entries || []).length || l.water));
+      const foodDays = days.filter(([, l]) => (l.entries || []).length);
+      let kcal = 0, protein = 0, water = 0, items = 0, proteinHit = 0;
+      const foodCount = {};
+      days.forEach(([, l]) => {
+        water += l.water || 0;
+        let dp = 0;
+        (l.entries || []).forEach((e) => {
+          kcal += e.kcal || 0; protein += e.p || 0; dp += e.p || 0; items++;
+          const nm = String(e.name || '').trim();
+          if (nm) foodCount[nm] = (foodCount[nm] || 0) + 1;
+        });
+        if ((l.entries || []).length && dp >= (food.goals.protein || 180) * 0.9) proteinHit++;
+      });
+      const topFoods = Object.entries(foodCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const bw = food.weights.filter((w) => String(w.date).startsWith(Y)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const bodyChange = bw.length >= 2 ? r1(bw[bw.length - 1].kg - bw[0].kg) : null;
+      return {
+        year, pas, sets, volume: Math.round(volume), reps, weeks: weekKeys.length, perfect, bestWeek, favEx, prog, topMuscle, favDay,
+        foodDays: foodDays.length, kcal: Math.round(kcal), protein: Math.round(protein), avgProtein: foodDays.length ? Math.round(protein / foodDays.length) : 0,
+        avgKcal: foodDays.length ? Math.round(kcal / foodDays.length) : 0, water: r1(water / 1000), items, proteinHit, topFoods,
+        bodyFrom: bw.length ? bw[0].kg : null, bodyTo: bw.length ? bw[bw.length - 1].kg : null, bodyChange
+      };
+    }
+    const fmtInt = (n) => Math.round(n).toLocaleString('da-DK');
+    function volumeCompare(kg) {
+      if (kg >= 6000) return `Det svarer til ${fmtInt(kg / 6000)} ${kg / 6000 >= 1.5 ? 'elefanter' : 'elefant'} 🐘`;
+      if (kg >= 1500) return `Det svarer til ${fmtInt(kg / 1500)} ${kg / 1500 >= 1.5 ? 'personbiler' : 'personbil'} 🚗`;
+      if (kg >= 200) return `Det svarer til ${fmtInt(kg / 200)} ${kg / 200 >= 1.5 ? 'pandaer' : 'panda'} 🐼`;
+      return 'Og det er kun begyndelsen 💪';
+    }
+    function wrappedSlides(w) {
+      const S = [];
+      S.push({ cls: 'w1', html: `<div class="w-kicker">TMPL</div><div class="w-huge">Wrapped<br>${w.year}</div><p>Dit år med træning og mad – tryk for at se det 👉</p>` });
+      if (w.pas) {
+        S.push({ cls: 'w2', html: `<div class="w-kicker">Træningspas</div><div class="w-huge">${fmtInt(w.pas)}</div><p>pas fordelt over ${w.weeks} ${w.weeks === 1 ? 'uge' : 'uger'}${w.favDay ? `. ${DAYS[w.favDay[0]] ? DAYS[w.favDay[0]].short : ''} var din mest trofaste dag.` : '.'}</p>` });
+        S.push({ cls: 'w3', html: `<div class="w-kicker">Du løftede</div><div class="w-huge">${fmtInt(w.volume)}<small> kg</small></div><p>${volumeCompare(w.volume)}<br>fordelt på ${fmtInt(w.sets)} sæt og ${fmtInt(w.reps)} reps.</p>` });
+        if (w.favEx && EXERCISES[w.favEx[0]]) S.push({ cls: 'w4', html: `<div class="w-kicker">Årets øvelse</div><div class="w-big">${esc(EXERCISES[w.favEx[0]].name)}</div><p>${fmtInt(w.favEx[1])} sæt – mere end nogen anden øvelse.</p>` });
+        if (w.prog && EXERCISES[w.prog.id]) S.push({ cls: 'w5', html: `<div class="w-kicker">Største fremgang</div><div class="w-huge">+${w.prog.pct}%</div><p><strong>${esc(EXERCISES[w.prog.id].name)}</strong><br>Estimeret 1RM fra ${fmtInt(w.prog.from)} til ${fmtInt(w.prog.to)} kg.</p>` });
+        if (w.bestWeek) S.push({ cls: 'w6', html: `<div class="w-kicker">Bedste uge</div><div class="w-huge">${w.bestWeek.pct}%</div><p>${weekLabel(w.bestWeek.k)} med ${w.bestWeek.sessions} pas.${w.perfect ? ` Og ${w.perfect} ${w.perfect === 1 ? 'uge' : 'uger'} hvor du ramte alle pas 🏛️` : ''}</p>` });
+        if (w.topMuscle) S.push({ cls: 'w7', html: `<div class="w-kicker">Mest trænede muskel</div><div class="w-big">${MUSCLES[w.topMuscle[0]]}</div><p>${fmtInt(w.topMuscle[1])} sæt direkte rettet mod den.</p>` });
+      }
+      if (w.foodDays) {
+        S.push({ cls: 'w8', html: `<div class="w-kicker">Mad</div><div class="w-huge">${fmtInt(w.foodDays)}</div><p>dage med madlog og ${fmtInt(w.items)} ting logget.<br>I snit ${fmtInt(w.avgKcal)} kcal om dagen.</p>` });
+        S.push({ cls: 'w9', html: `<div class="w-kicker">Protein</div><div class="w-huge">${w.protein >= 1000 ? String(r1(w.protein / 1000)).replace('.', ',') + '<small> kg</small>' : fmtInt(w.protein) + '<small> g</small>'}</div><p>I snit ${fmtInt(w.avgProtein)} g om dagen. Du ramte proteinmålet ${w.proteinHit} ${w.proteinHit === 1 ? 'dag' : 'dage'}.</p>` });
+        if (w.topFoods.length) S.push({ cls: 'w10', html: `<div class="w-kicker">Dine top ${w.topFoods.length}</div><ol class="w-list">${w.topFoods.map(([n, c]) => `<li><strong>${esc(n)}</strong><span>${c}×</span></li>`).join('')}</ol>` });
+      }
+      if (w.water) S.push({ cls: 'w11', html: `<div class="w-kicker">Vand</div><div class="w-huge">${String(w.water).replace('.', ',')}<small> L</small></div><p>${w.water >= 150 ? `Det er ${fmtInt(w.water / 150)} badekar fyldt 🛁` : 'Hver tår tæller 💧'}</p>` });
+      if (w.bodyChange != null) S.push({ cls: 'w12', html: `<div class="w-kicker">Kropsvægt</div><div class="w-huge">${w.bodyChange > 0 ? '+' : ''}${String(w.bodyChange).replace('.', ',')}<small> kg</small></div><p>Fra ${String(w.bodyFrom).replace('.', ',')} til ${String(w.bodyTo).replace('.', ',')} kg.</p>` });
+      if (!w.pas && !w.foodDays) S.push({ cls: 'w2', html: `<div class="w-kicker">Hov</div><div class="w-big">Ikke nok data endnu</div><p>Log nogle pas og måltider, så fylder dit Wrapped sig op.</p>` });
+      S.push({ cls: 'w13', html: `<div class="w-kicker">Det var ${w.year}</div><div class="w-sum">
+          <div><b>${fmtInt(w.pas)}</b><span>pas</span></div><div><b>${fmtInt(w.sets)}</b><span>sæt</span></div>
+          <div><b>${String(r1(w.volume / 1000)).replace('.', ',')}</b><span>tons løftet</span></div><div><b>${fmtInt(w.foodDays)}</b><span>dage logget</span></div></div>
+          <p>Klar til ${w.year + 1}? 🏛️</p><button class="w-share" onclick="event.stopPropagation(); shareWrapped()">Del dit Wrapped</button>` });
+      return S;
+    }
+    let wrapIdx = 0, wrapData = null, wrapSlides = [];
+    function openWrapped() {
+      const y = wrappedYear() || new Date().getFullYear();
+      wrapData = computeWrapped(y);
+      wrapSlides = wrappedSlides(wrapData);
+      wrapIdx = 0;
+      let el = document.getElementById('wrapped');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'wrapped';
+        el.onclick = (ev) => { if (ev.clientX < window.innerWidth * 0.33) wrapGo(-1); else wrapGo(1); };
+        document.body.appendChild(el);
+      }
+      el.classList.add('open');
+      drawWrapped();
+    }
+    function closeWrapped() { const el = document.getElementById('wrapped'); if (el) el.classList.remove('open'); }
+    function wrapGo(d) {
+      const n = wrapIdx + d;
+      if (n < 0) return;
+      if (n >= wrapSlides.length) { closeWrapped(); return; }
+      wrapIdx = n; drawWrapped();
+    }
+    function drawWrapped() {
+      const el = document.getElementById('wrapped');
+      const s = wrapSlides[wrapIdx];
+      el.className = `open ${s.cls}`;
+      el.innerHTML = `<div class="w-bars">${wrapSlides.map((_, i) => `<i class="${i < wrapIdx ? 'done' : i === wrapIdx ? 'now' : ''}"></i>`).join('')}</div>
+        <button class="w-close" onclick="event.stopPropagation(); closeWrapped()">✕</button>
+        <div class="w-slide">${s.html}</div>`;
+    }
+    async function shareWrapped() {
+      const w = wrapData;
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1920;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, '#5eead4'); grad.addColorStop(0.45, '#f472b6'); grad.addColorStop(1, '#7c3aed');
+      g.fillStyle = grad; g.fillRect(0, 0, 1080, 1920);
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      for (let y = 1250; y < 1920; y += 34) g.fillRect(0, y, 1080, 8);
+      g.fillStyle = '#fff'; g.textAlign = 'center';
+      g.font = '900 64px system-ui, sans-serif'; g.fillText('TMPL WRAPPED', 540, 190);
+      g.font = '900 170px system-ui, sans-serif'; g.fillText(String(w.year), 540, 380);
+      const rows = [[fmtInt(w.pas), 'træningspas'], [fmtInt(w.sets), 'sæt'], [`${fmtInt(w.volume)} kg`, 'løftet i alt'], [`${fmtInt(w.foodDays)}`, 'dage med madlog']];
+      if (w.prog && EXERCISES[w.prog.id]) rows.push([`+${w.prog.pct}%`, EXERCISES[w.prog.id].name]);
+      rows.forEach(([big, small], i) => {
+        const y = 560 + i * 250;
+        g.font = '900 120px system-ui, sans-serif'; g.fillText(big, 540, y);
+        g.font = '700 50px system-ui, sans-serif'; g.fillText(small, 540, y + 70);
+      });
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const file = new File([blob], `tmpl-wrapped-${w.year}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: `TMPL Wrapped ${w.year}` }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a'); a.href = url; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function renderWrappedCard() {
+      const y = wrappedYear();
+      if (!y) return '';
+      return `<button class="wrapped-card" onclick="openWrapped()"><span class="wc-kicker">Nyt</span><strong>🎁 Dit TMPL Wrapped ${y}</strong><span>Se dit år i træning og mad</span></button>`;
     }
 
     // Åbn altid på dagens træningsdag (eller den næste) og på Dagbog i Mad
