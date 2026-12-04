@@ -916,6 +916,18 @@
     .hc-ins-txt { font-size: 15px; font-weight: 800; line-height: 1.35; margin-top: 2px; }
     .up { color: var(--upper); font-weight: 900; } .down { color: var(--lower); font-weight: 900; }
     .home-mini .hc-num + .muted-s { margin-top: 2px; }
+    #wrapped.w8b { background: linear-gradient(160deg, #f43f5e, #7c3aed); }
+    #wrapped.w-tease { background: #0b0a1c; }
+    #wrapped.w-persona { background: radial-gradient(circle at 50% 30%, #f472b6, #7c3aed 55%, #1e1b4b); }
+    #wrapped.w-persona .w-slide { text-align: center; align-items: center; }
+    .w-emoji { font-size: 54px; margin-bottom: 8px; animation: wPop 0.6s cubic-bezier(.2,1.6,.4,1); }
+    .w-emoji.big { font-size: 96px; }
+    @keyframes wPop { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    .w-aside { margin-top: 22px; background: rgba(0,0,0,0.18); border-radius: 16px; padding: 14px 16px; font-size: 16px; font-weight: 700; }
+    .w-list li { opacity: 0; animation: wIn 0.4s ease forwards; }
+    .w-list li:nth-child(1) { animation-delay: 0.1s; } .w-list li:nth-child(2) { animation-delay: 0.25s; } .w-list li:nth-child(3) { animation-delay: 0.4s; }
+    .w-list li:nth-child(4) { animation-delay: 0.55s; } .w-list li:nth-child(5) { animation-delay: 0.7s; }
+    .w-tease .w-big { animation: wIn 0.8s ease; }
   </style>
 </head>
 <body>
@@ -2512,7 +2524,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.2';
+    const APP_VERSION = '4.3';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3623,7 +3635,6 @@
 
         ${renderMuscleCard()}
         ${renderStrengthChart()}
-        ${renderWrappedCard()}
 
         ${fold('days', 'Fordeling på dage', `${dayRows}
           <p class="hint" style="margin-top:8px;">Ny uge starter automatisk mandag – dine vægte følger med.</p>`)}
@@ -3957,35 +3968,103 @@
       if (kg >= 200) return `Det svarer til ${fmtInt(kg / 200)} ${kg / 200 >= 1.5 ? 'pandaer' : 'panda'} 🐼`;
       return 'Og det er kun begyndelsen 💪';
     }
+    function computeWrappedExtra(w) {
+      const Y = String(w.year);
+      const A = analyzedSessions().filter((x) => String(x.s.startedAt).startsWith(Y));
+      const hours = A.map((x) => x.start.getHours());
+      const slot = { m: 0, d: 0, a: 0 };
+      hours.forEach((h) => { if (h < 11) slot.m++; else if (h < 16) slot.d++; else slot.a++; });
+      const topSlot = Object.entries(slot).sort((a, b) => b[1] - a[1])[0];
+      const noun = !A.length ? 'Nybegynder' : topSlot[0] === 'm' ? 'Morgenfugl' : topSlot[0] === 'd' ? 'Frokostløfter' : 'Aftenkriger';
+      const ratio = w.weeks ? w.perfect / w.weeks : 0;
+      const adj = ratio >= 0.6 ? 'Disciplinerede' : ratio >= 0.3 ? 'Stabile' : 'Spontane';
+      let up = 0, lo = 0;
+      A.forEach((x) => { const t = DAYS[x.s.dayId] && DAYS[x.s.dayId].type; if (t === 'upper') up += x.sets; else if (t === 'lower') lo += x.sets; });
+      const focus = up > lo * 1.15 ? 'med overkrops-fokus' : lo > up * 1.15 ? 'med ben-fokus' : 'i perfekt balance';
+      const emoji = noun === 'Morgenfugl' ? '🌅' : noun === 'Frokostløfter' ? '☀️' : noun === 'Aftenkriger' ? '🌙' : '🌱';
+      const persona = { name: `Den ${adj} ${noun}`, emoji, focus,
+        desc: `${noun === 'Morgenfugl' ? 'Du er færdig med at træne, før de fleste har drukket deres kaffe.' : noun === 'Frokostløfter' ? 'Midt på dagen er dit tidspunkt – energien er i top.' : noun === 'Aftenkriger' ? 'Når dagen er slut, starter din.' : 'Din rejse er lige begyndt.'} ${adj === 'Disciplinerede' ? 'Og du dukker op – uge efter uge.' : adj === 'Stabile' ? 'Du holder fast, også når livet kommer i vejen.' : 'Du træner, når det passer – og det tæller også.'}` };
+      // Top 5 øvelser
+      const exSets = {};
+      A.forEach((x) => Object.entries(x.s.entries || {}).forEach(([id, e]) => { if (EXERCISES[id]) exSets[id] = (exSets[id] || 0) + entrySets(id, e); }));
+      const top5 = Object.entries(exSets).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      // Rekorder
+      const prTotal = A.reduce((n, x) => n + x.prs.length, 0);
+      const bestDay = A.slice().sort((a, b) => b.prs.length - a.prs.length)[0];
+      // Bedste måned
+      const months = {};
+      A.forEach((x) => { const m = x.start.getMonth(); months[m] = (months[m] || 0) + 1; });
+      const bm = Object.entries(months).sort((a, b) => b[1] - a[1])[0];
+      const MONTHS = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+      // Muskler
+      const mus = {};
+      Object.keys(MUSCLES).forEach((k) => { mus[k] = 0; });
+      A.forEach((x) => Object.entries(x.s.entries || {}).forEach(([id, e]) => { if (!EXERCISES[id]) return; const n = entrySets(id, e); const m = musclesFor(id); (m.p || []).forEach((k) => { mus[k] = (mus[k] || 0) + n; }); }));
+      const musSorted = Object.entries(mus).sort((a, b) => b[1] - a[1]);
+      // Længste stime
+      const wk = [...new Set(A.map((x) => x.s.week))].sort();
+      let run = 0, longest = 0;
+      wk.forEach((k) => { run = weekStats(k).sessions >= DAY_IDS.length ? run + 1 : 0; longest = Math.max(longest, run); });
+      // Favorit-morgenmad
+      const bf = {};
+      Object.entries(food.log).forEach(([k, l]) => { if (!k.startsWith(Y)) return; (l.entries || []).forEach((e) => { if (e.slot === 'breakfast' && e.name) bf[e.name] = (bf[e.name] || 0) + 1; }); });
+      const breakfast = Object.entries(bf).sort((a, b) => b[1] - a[1])[0];
+      const fc = {};
+      Object.entries(food.log).forEach(([k, l]) => { if (!k.startsWith(Y)) return; (l.entries || []).forEach((e) => { const n = String(e.name || '').trim(); if (n) fc[n] = (fc[n] || 0) + 1; }); });
+      const topFoods5 = Object.entries(fc).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      return { persona, top5, prTotal, bestDay: bestDay && bestDay.prs.length ? bestDay : null, bestMonth: bm ? { name: MONTHS[bm[0]], n: bm[1] } : null,
+        mostMuscle: musSorted[0] && musSorted[0][1] > 0 ? musSorted[0] : null, leastMuscle: musSorted.length && musSorted[0][1] > 0 ? musSorted[musSorted.length - 1] : null,
+        longest, breakfast, topFoods5 };
+    }
+    const cnt = (n, dec = 0) => `<span class="w-count" data-to="${n}" data-dec="${dec}">0</span>`;
     function wrappedSlides(w) {
+      const x = w.x;
       const S = [];
-      S.push({ cls: 'w1', html: `<div class="w-kicker">TMPL</div><div class="w-huge">Wrapped<br>${w.year}</div><p>Dit år med træning og mad – tryk for at se det 👉</p>` });
+      S.push({ cls: 'w1', html: `<div class="w-emoji">🏛️</div><div class="w-kicker">TMPL</div><div class="w-huge">Wrapped<br>${w.year}</div><p>Dit år i træning og mad.<br>Tryk for at starte 👉</p>` });
       if (w.pas) {
-        S.push({ cls: 'w2', html: `<div class="w-kicker">Træningspas</div><div class="w-huge">${fmtInt(w.pas)}</div><p>pas fordelt over ${w.weeks} ${w.weeks === 1 ? 'uge' : 'uger'}${w.favDay ? `. ${DAYS[w.favDay[0]] ? DAYS[w.favDay[0]].short : ''} var din mest trofaste dag.` : '.'}</p>` });
-        S.push({ cls: 'w3', html: `<div class="w-kicker">Du løftede</div><div class="w-huge">${fmtInt(w.volume)}<small> kg</small></div><p>${volumeCompare(w.volume)}<br>fordelt på ${fmtInt(w.sets)} sæt og ${fmtInt(w.reps)} reps.</p>` });
-        if (w.favEx && EXERCISES[w.favEx[0]]) S.push({ cls: 'w4', html: `<div class="w-kicker">Årets øvelse</div><div class="w-big">${esc(EXERCISES[w.favEx[0]].name)}</div><p>${fmtInt(w.favEx[1])} sæt – mere end nogen anden øvelse.</p>` });
-        if (w.prog && EXERCISES[w.prog.id]) S.push({ cls: 'w5', html: `<div class="w-kicker">Største fremgang</div><div class="w-huge">+${w.prog.pct}%</div><p><strong>${esc(EXERCISES[w.prog.id].name)}</strong><br>Estimeret 1RM fra ${fmtInt(w.prog.from)} til ${fmtInt(w.prog.to)} kg.</p>` });
-        if (w.bestWeek) S.push({ cls: 'w6', html: `<div class="w-kicker">Bedste uge</div><div class="w-huge">${w.bestWeek.pct}%</div><p>${weekLabel(w.bestWeek.k)} med ${w.bestWeek.sessions} pas.${w.perfect ? ` Og ${w.perfect} ${w.perfect === 1 ? 'uge' : 'uger'} hvor du ramte alle pas 🏛️` : ''}</p>` });
-        if (w.topMuscle) S.push({ cls: 'w7', html: `<div class="w-kicker">Mest trænede muskel</div><div class="w-big">${MUSCLES[w.topMuscle[0]]}</div><p>${fmtInt(w.topMuscle[1])} sæt direkte rettet mod den.</p>` });
+        S.push({ cls: 'w2', html: `<div class="w-kicker">Du dukkede op</div><div class="w-huge">${cnt(w.pas)}</div><p>gange i år.${x.bestMonth ? `<br><strong>${x.bestMonth.name[0].toUpperCase() + x.bestMonth.name.slice(1)}</strong> var din stærkeste måned med ${x.bestMonth.n} pas.` : ''}</p>` });
+        S.push({ cls: 'w3', html: `<div class="w-kicker">Du løftede i alt</div><div class="w-huge">${cnt(w.volume / 1000, 1)}<small> tons</small></div><p>${volumeCompare(w.volume)}<br>${fmtInt(w.sets)} sæt · ${fmtInt(w.reps)} reps</p>` });
+        if (x.top5.length) S.push({ cls: 'w4', html: `<div class="w-kicker">Dine top ${x.top5.length} øvelser</div><ol class="w-list">${x.top5.map(([id, n]) => `<li><strong>${esc(EXERCISES[id].name)}</strong><span>${n} sæt</span></li>`).join('')}</ol>` });
+        if (w.prog && EXERCISES[w.prog.id]) S.push({ cls: 'w5', html: `<div class="w-kicker">Største fremgang</div><div class="w-huge">+${cnt(w.prog.pct)}%</div><p><strong>${esc(EXERCISES[w.prog.id].name)}</strong><br>fra ${fmtInt(w.prog.from)} til ${fmtInt(w.prog.to)} kg (estimeret 1RM)</p>` });
+        if (x.prTotal) S.push({ cls: 'w6', html: `<div class="w-emoji">🏆</div><div class="w-kicker">Rekorder</div><div class="w-huge">${cnt(x.prTotal)}</div><p>nye rekorder i år.${x.bestDay ? `<br>Din stærkeste dag var <strong>${x.bestDay.start.toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}</strong> med ${x.bestDay.prs.length} på én gang.` : ''}</p>` });
+        if (x.mostMuscle) S.push({ cls: 'w7', html: `<div class="w-kicker">Din yndlingsmuskel</div><div class="w-big">${MUSCLES[x.mostMuscle[0]]} 💪</div><p>${fmtInt(x.mostMuscle[1])} sæt.</p>${x.leastMuscle && x.leastMuscle[0] !== x.mostMuscle[0] ? `<div class="w-aside">Den du glemte: <strong>${MUSCLES[x.leastMuscle[0]]}</strong> 🙈 (${fmtInt(x.leastMuscle[1])} sæt)</div>` : ''}` });
+        S.push({ cls: 'w8b', html: `<div class="w-emoji">🔥</div><div class="w-kicker">Længste stime</div><div class="w-huge">${cnt(x.longest)}</div><p>${x.longest === 1 ? 'fuld uge' : 'fulde uger'} i træk, hvor du ramte alle pas.${w.perfect ? `<br>${w.perfect} perfekte uger i alt.` : ''}</p>` });
       }
       if (w.foodDays) {
-        S.push({ cls: 'w8', html: `<div class="w-kicker">Mad</div><div class="w-huge">${fmtInt(w.foodDays)}</div><p>dage med madlog og ${fmtInt(w.items)} ting logget.<br>I snit ${fmtInt(w.avgKcal)} kcal om dagen.</p>` });
-        S.push({ cls: 'w9', html: `<div class="w-kicker">Protein</div><div class="w-huge">${w.protein >= 1000 ? String(r1(w.protein / 1000)).replace('.', ',') + '<small> kg</small>' : fmtInt(w.protein) + '<small> g</small>'}</div><p>I snit ${fmtInt(w.avgProtein)} g om dagen. Du ramte proteinmålet ${w.proteinHit} ${w.proteinHit === 1 ? 'dag' : 'dage'}.</p>` });
-        if (w.topFoods.length) S.push({ cls: 'w10', html: `<div class="w-kicker">Dine top ${w.topFoods.length}</div><ol class="w-list">${w.topFoods.map(([n, c]) => `<li><strong>${esc(n)}</strong><span>${c}×</span></li>`).join('')}</ol>` });
+        S.push({ cls: 'w8', html: `<div class="w-kicker">Du spiste</div><div class="w-huge">${cnt(w.kcal)}<small> kcal</small></div><p>Det svarer til ca. <strong>${fmtInt(w.kcal / 2000)} pizzaer</strong> 🍕<br>fordelt på ${fmtInt(w.foodDays)} loggede dage.</p>` });
+        S.push({ cls: 'w9', html: `<div class="w-kicker">Protein</div><div class="w-huge">${cnt(w.protein / 1000, 1)}<small> kg</small></div><p>Det er som at spise <strong>${fmtInt(w.protein / 6)} æg</strong> 🥚${w.proteinHit ? `<br>Du ramte proteinmålet ${w.proteinHit} ${w.proteinHit === 1 ? 'dag' : 'dage'}.` : ''}</p>` });
+        if (x.topFoods5.length) S.push({ cls: 'w10', html: `<div class="w-kicker">Din top ${x.topFoods5.length} i køkkenet</div><ol class="w-list">${x.topFoods5.map(([n, c]) => `<li><strong>${esc(n)}</strong><span>${c}×</span></li>`).join('')}</ol>${x.breakfast ? `<div class="w-aside">Favorit-morgenmad: <strong>${esc(x.breakfast[0])}</strong> ☕</div>` : ''}` });
       }
-      if (w.water) S.push({ cls: 'w11', html: `<div class="w-kicker">Vand</div><div class="w-huge">${String(w.water).replace('.', ',')}<small> L</small></div><p>${w.water >= 150 ? `Det er ${fmtInt(w.water / 150)} badekar fyldt 🛁` : 'Hver tår tæller 💧'}</p>` });
+      if (w.water) S.push({ cls: 'w11', html: `<div class="w-emoji">💧</div><div class="w-kicker">Vand</div><div class="w-huge">${cnt(w.water, 1)}<small> L</small></div><p>${w.water >= 150 ? `Nok til ${fmtInt(w.water / 150)} fyldte badekar 🛁` : `Det er ${fmtInt(w.water * 4)} glas – skål! 🥂`}</p>` });
       if (w.bodyChange != null) S.push({ cls: 'w12', html: `<div class="w-kicker">Kropsvægt</div><div class="w-huge">${w.bodyChange > 0 ? '+' : ''}${String(w.bodyChange).replace('.', ',')}<small> kg</small></div><p>Fra ${String(w.bodyFrom).replace('.', ',')} til ${String(w.bodyTo).replace('.', ',')} kg.</p>` });
       if (!w.pas && !w.foodDays) S.push({ cls: 'w2', html: `<div class="w-kicker">Hov</div><div class="w-big">Ikke nok data endnu</div><p>Log nogle pas og måltider, så fylder dit Wrapped sig op.</p>` });
+      if (w.pas) {
+        S.push({ cls: 'w-tease', html: `<div class="w-kicker">Og nu…</div><div class="w-big">Din TMPL-personlighed er…</div><p>🥁</p>` });
+        S.push({ cls: 'w-persona', html: `<div class="w-emoji big">${x.persona.emoji}</div><div class="w-big">${x.persona.name}</div><div class="w-kicker" style="margin-top:10px">${x.persona.focus}</div><p>${x.persona.desc}</p>` });
+      }
       S.push({ cls: 'w13', html: `<div class="w-kicker">Det var ${w.year}</div><div class="w-sum">
-          <div><b>${fmtInt(w.pas)}</b><span>pas</span></div><div><b>${fmtInt(w.sets)}</b><span>sæt</span></div>
-          <div><b>${String(r1(w.volume / 1000)).replace('.', ',')}</b><span>tons løftet</span></div><div><b>${fmtInt(w.foodDays)}</b><span>dage logget</span></div></div>
+          <div><b>${fmtInt(w.pas)}</b><span>pas</span></div><div><b>${String(r1(w.volume / 1000)).replace('.', ',')}</b><span>tons løftet</span></div>
+          <div><b>${fmtInt(x.prTotal)}</b><span>rekorder</span></div><div><b>${fmtInt(w.foodDays)}</b><span>dage logget</span></div></div>
+          ${w.pas ? `<p style="margin-top:14px">${x.persona.emoji} <strong>${x.persona.name}</strong></p>` : ''}
           <p>Klar til ${w.year + 1}? 🏛️</p><button class="w-share" onclick="event.stopPropagation(); shareWrapped()">Del dit Wrapped</button>` });
       return S;
+    }
+    function animateCounts(root) {
+      root.querySelectorAll('.w-count').forEach((el) => {
+        const to = parseFloat(el.dataset.to) || 0, dec = +el.dataset.dec || 0, t0 = performance.now(), dur = 1100;
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          el.textContent = (to * e).toLocaleString('da-DK', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
     }
     let wrapIdx = 0, wrapData = null, wrapSlides = [];
     function openWrapped() {
       const y = wrappedYear() || new Date().getFullYear();
       wrapData = computeWrapped(y);
+      wrapData.x = computeWrappedExtra(wrapData);
       wrapSlides = wrappedSlides(wrapData);
       wrapIdx = 0;
       let el = document.getElementById('wrapped');
@@ -4012,6 +4091,7 @@
       el.innerHTML = `<div class="w-bars">${wrapSlides.map((_, i) => `<i class="${i < wrapIdx ? 'done' : i === wrapIdx ? 'now' : ''}"></i>`).join('')}</div>
         <button class="w-close" onclick="event.stopPropagation(); closeWrapped()">✕</button>
         <div class="w-slide">${s.html}</div>`;
+      animateCounts(el);
     }
     async function shareWrapped() {
       const w = wrapData;
@@ -4028,6 +4108,7 @@
       g.font = '900 170px system-ui, sans-serif'; g.fillText(String(w.year), 540, 380);
       const rows = [[fmtInt(w.pas), 'træningspas'], [fmtInt(w.sets), 'sæt'], [`${fmtInt(w.volume)} kg`, 'løftet i alt'], [`${fmtInt(w.foodDays)}`, 'dage med madlog']];
       if (w.prog && EXERCISES[w.prog.id]) rows.push([`+${w.prog.pct}%`, EXERCISES[w.prog.id].name]);
+      if (w.x && w.pas) { g.font = '800 54px system-ui, sans-serif'; g.fillText(`${w.x.persona.emoji} ${w.x.persona.name}`, 540, 1820); }
       rows.forEach(([big, small], i) => {
         const y = 560 + i * 250;
         g.font = '900 120px system-ui, sans-serif'; g.fillText(big, 540, y);
@@ -4302,8 +4383,7 @@
         ${renderRecords(A)}
         ${renderRelative(A)}
         ${renderHabits(A)}
-        ${renderFoodStats()}
-        ${renderWrappedCard()}`;
+        ${renderFoodStats()}`;
     }
 
     // ------------------------------------------------------------------
