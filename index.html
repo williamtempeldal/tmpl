@@ -943,6 +943,35 @@
     .page-head .hh-hi { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
     .tabs { padding-bottom: 14px !important; }
     .settings-title { font-size: 20px; font-weight: 900; margin: 26px 2px 10px; }
+
+    /* ================== RO: roligere udseende (v5) ================== */
+    :root { --shadow: 0 1px 2px rgba(16, 40, 36, 0.05); }
+    body, body.food-mode, body.dark, body.dark.food-mode, body.xmas, body.season { background: var(--bg) !important; }
+    .stat-card, .exercise-card, .slot-card, body.food-mode .stat-card, body.food-mode .slot-card { box-shadow: none !important; }
+    .stat-card h3, details.fold summary h3 { font-size: 15px; font-weight: 800; }
+    .stat-card.hero::after, .food-hero::after, .day-banner::after { display: none !important; }
+    .stat-card.hero { background: linear-gradient(120deg, var(--upper), var(--lower)) !important; }
+    .food-hero { background: linear-gradient(120deg, var(--food-3), var(--food-4)) !important; box-shadow: none !important; }
+    .food-hero .label { color: rgba(255,255,255,0.85) !important; }
+    .ht-big, .hc-num, .tiles b, .big, .kpi .big, .food-hero .big, .day-banner h2, .hh-hi, .page-title { font-style: normal !important; }
+    /* Dagens overskrift i træning: tekst i stedet for stribet banner */
+    .day-banner { background: none !important; color: var(--text) !important; box-shadow: none !important; padding: 0 2px 4px !important; margin-bottom: 10px !important; }
+    .day-banner h2 { color: var(--text) !important; text-shadow: none !important; font-size: 22px !important; font-weight: 800 !important; }
+    .day-banner p { color: var(--muted) !important; font-weight: 600 !important; }
+    .day-banner .sync-tag { background: var(--surface-2) !important; color: var(--muted) !important; border: 1px solid var(--border); }
+    .day-banner .mini-bar { background: var(--surface-2) !important; margin-top: 8px; }
+    /* Vægtknapper skjult, indtil man trykker på vægten */
+    .exercise-card .adj-btn { display: none; }
+    .exercise-card.editing .adj-btn { display: inline-flex; }
+    .exercise-card .weight-row { grid-template-columns: 1fr !important; }
+    .exercise-card.editing .weight-row { grid-template-columns: auto auto 1fr auto auto !important; }
+    .exercise-card .weight-input { text-align: left; font-size: 20px; font-weight: 800; }
+    .exercise-card.editing .weight-input { text-align: center; }
+    .weight-hint { font-size: 11px; color: var(--muted); font-weight: 600; margin: -2px 0 6px; }
+    .exercise-card.editing .weight-hint { display: none; }
+    .tab-btn.active, .tab-btn.active.food { box-shadow: none !important; }
+    .home-more-btn { width: 100%; border: none; background: none; color: var(--upper); font-weight: 800; font-size: 14px; padding: 10px; font-family: inherit; cursor: pointer; }
+    .wrapped-card { box-shadow: none !important; }
   </style>
 </head>
 <body>
@@ -2540,7 +2569,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '4.9';
+    const APP_VERSION = '5.0';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -3275,10 +3304,11 @@
             <div class="weight-row">
               <button class="adj-btn" onclick="adjustWeight('${exId}', -2.5, '${dayId}')">-2.5</button>
               <button class="adj-btn" onclick="adjustWeight('${exId}', -1, '${dayId}')">-1</button>
-              <input class="weight-input" type="text" value="${esc(state.weights[exId])}" onchange="setWeight('${exId}', this.value, '${dayId}')" />
+              <input class="weight-input" type="text" value="${esc(state.weights[exId])}" onfocus="this.closest('.exercise-card').classList.add('editing')" onchange="setWeight('${exId}', this.value, '${dayId}')" />
               <button class="adj-btn plus ${theme}" onclick="adjustWeight('${exId}', 1, '${dayId}')">+1</button>
               <button class="adj-btn plus ${theme}" onclick="adjustWeight('${exId}', 2.5, '${dayId}')">+2.5</button>
             </div>
+            <div class="weight-hint">Tryk på vægten for at rette</div>
             ${setBoxesHtml(dayId, exId)}
           </div>`;
       }).join('');
@@ -3736,7 +3766,7 @@
       }
       const glow = state.section === 'food' ? S.lo : S.up;
       const [r, g, bl] = hx(glow);
-      set('background', `radial-gradient(circle at 50% -10%, rgba(${r},${g},${bl},${dark ? 0.26 : 0.30}) 0, rgba(${r},${g},${bl},0) 45%), var(--bg)`);
+      void r; void g; void bl;
       set('background-attachment', 'fixed');
       // Faldende pynt
       if (old && old.dataset.m === String(S.m)) return;
@@ -3795,6 +3825,13 @@
       return typeof fold === 'function' ? fold('theme', 'Udseende', renderThemeBody()) : `<div class="stat-card"><h3>Udseende</h3>${renderThemeBody()}</div>`;
     }
 
+    const EMOJI_LEAD = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u;
+    function calmHeadings(root) {
+      root.querySelectorAll('.stat-card > h3, details.fold > summary > h3, .hc-label').forEach((h) => {
+        const n = h.firstChild;
+        if (n && n.nodeType === 3) n.textContent = n.textContent.replace(EMOJI_LEAD, '');
+      });
+    }
     function render() {
       document.body.classList.toggle('food-mode', state.section === 'food');
       document.body.classList.toggle('add-tab', state.section === 'food' && state.foodTab === 'add');
@@ -3806,6 +3843,7 @@
         : state.section === 'home' ? renderHome()
         : state.section === 'stats' ? renderDeepStats()
         : state.activeTab === 'stats' ? renderStats() : renderDay(state.activeTab));
+      calmHeadings(document.getElementById('app-content'));
       if (state.section === 'food' && state.foodTab === 'goals') updateGoalHint();
     }
 
@@ -4644,20 +4682,24 @@
           <div class="row"><span>Snit protein</span><strong>${numTxt(mean(fk.map((k) => dayTotals(k).p)))} g</strong></div>
           ${top ? `<div class="row"><span>Mest spist</span><strong>${esc(top[0])} ${top[1]}×</strong></div>` : ''}</div>`;
       }
-      return `
-        <div class="stat-card"><div class="hc-label">Ugen</div><div class="hc-dots">${homeWeekDots()}</div>
-          <div class="muted-s" style="margin-top:8px"><span class="lg t"></span> træning · <span class="lg f"></span> mad logget</div></div>
+      const extra = `
         ${formCard}
-        <div class="stat-card hc-insight" onclick="selectSection('stats')"><div class="ins-ico">💡</div><div><div class="hc-label" style="color:var(--food-4)">${ins.title}</div><div class="hc-ins-txt">${ins.text}</div></div></div>
         ${volCard}
         <div class="home-mini">
-          <div class="stat-card" onclick="selectSection('stats')"><div class="hc-label">🏆 Rekorder</div><div class="hc-num">${prs}</div><div class="muted-s">nye på 30 dage</div></div>
-          <div class="stat-card" onclick="state.section='food'; state.foodTab='body'; render(); window.scrollTo(0,0)"><div class="hc-label">⚖️ Vægt</div><div class="hc-num">${bwNum}</div>${bwTxt}</div>
+          <div class="stat-card" onclick="selectSection('stats')"><div class="hc-label">Rekorder</div><div class="hc-num">${prs}</div><div class="muted-s">nye på 30 dage</div></div>
+          <div class="stat-card" onclick="state.section='food'; state.foodTab='body'; render(); window.scrollTo(0,0)"><div class="hc-label">Vægt</div><div class="hc-num">${bwNum}</div>${bwTxt}</div>
         </div>
         ${renderMuscleCard()}
         ${relCard}
         ${foodCard}`;
+      return `
+        <div class="stat-card"><div class="hc-label">Ugen</div><div class="hc-dots">${homeWeekDots()}</div>
+          <div class="muted-s" style="margin-top:8px"><span class="lg t"></span> træning · <span class="lg f"></span> mad logget</div></div>
+        <div class="stat-card hc-insight" onclick="selectSection('stats')"><div class="ins-ico">💡</div><div><div class="hc-label" style="color:var(--food-4)">${ins.title}</div><div class="hc-ins-txt">${ins.text}</div></div></div>
+        ${homeMore ? extra : ''}
+        <button class="home-more-btn" onclick="homeMore = !homeMore; render()">${homeMore ? 'Vis mindre ↑' : 'Se alle stats ↓'}</button>`;
     }
+    let homeMore = false;
 
     // ------------------------------------------------------------------
     // Import fra Lifesum (food.csv + weighins.csv fra Lifesums dataeksport)
