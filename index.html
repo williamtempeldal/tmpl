@@ -955,7 +955,7 @@
     .food-hero .label { color: rgba(255,255,255,0.85) !important; }
     .ht-big, .hc-num, .tiles b, .big, .kpi .big, .food-hero .big, .day-banner h2, .hh-hi, .page-title { font-style: normal !important; }
     /* Dagens overskrift i træning: tekst i stedet for stribet banner */
-    .day-banner { background: none !important; color: var(--text) !important; box-shadow: none !important; padding: 0 2px 4px !important; margin-bottom: 10px !important; }
+    .day-banner { background: none !important; color: var(--text) !important; box-shadow: none !important; padding: 0 4px 4px !important; margin-bottom: 10px !important; overflow: visible !important; }
     .day-banner h2 { color: var(--text) !important; text-shadow: none !important; font-size: 22px !important; font-weight: 800 !important; }
     .day-banner p { color: var(--muted) !important; font-weight: 600 !important; }
     .day-banner .sync-tag { background: var(--surface-2) !important; color: var(--muted) !important; border: 1px solid var(--border); }
@@ -2570,7 +2570,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '5.2';
+    const APP_VERSION = '5.2.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
