@@ -2569,7 +2569,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '5.0';
+    const APP_VERSION = '5.1';
     const STORAGE_KEY = 'tmpl_v1';
     const LEGACY_KEY = 'jernlog_ul_v3';
     const DAY_IDS = ['tue', 'thu', 'fri', 'sun'];
@@ -4193,6 +4193,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function renderWrappedCard() {
+      if (new Date().getFullYear() < 2027) return ''; // Wrapped vender tilbage i december 2027
       const y = wrappedYear();
       if (!y) return '';
       return `<button class="wrapped-card" onclick="openWrapped()"><span class="wc-kicker">Nyt</span><strong>🎁 Dit TMPL Wrapped ${y}</strong><span>Se dit år i træning og mad</span></button>`;
@@ -4695,7 +4696,6 @@
       return `
         <div class="stat-card"><div class="hc-label">Ugen</div><div class="hc-dots">${homeWeekDots()}</div>
           <div class="muted-s" style="margin-top:8px"><span class="lg t"></span> træning · <span class="lg f"></span> mad logget</div></div>
-        <div class="stat-card hc-insight" onclick="selectSection('stats')"><div class="ins-ico">💡</div><div><div class="hc-label" style="color:var(--food-4)">${ins.title}</div><div class="hc-ins-txt">${ins.text}</div></div></div>
         ${homeMore ? extra : ''}
         <button class="home-more-btn" onclick="homeMore = !homeMore; render()">${homeMore ? 'Vis mindre ↑' : 'Se alle stats ↓'}</button>`;
     }
